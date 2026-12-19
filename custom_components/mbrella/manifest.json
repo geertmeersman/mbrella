@@ -4,11 +4,11 @@
   "categories": ["energy"],
   "codeowners": ["@geertmeersman"],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["http", "lovelace"],
   "documentation": "https://github.com/geertmeersman/mbrella",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/geertmeersman/mbrella/issues",
-  "requirements": ["cryptography>=41.0.0"],
+  "requirements": [],
   "version": "v2.6.0"
 }
