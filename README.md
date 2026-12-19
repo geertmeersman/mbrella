@@ -114,8 +114,8 @@ Browser login (app.mbrella.io)
 ### Initial setup
 
 1. Log in to [https://app.mbrella.io](https://app.mbrella.io) in your browser.
-2. Open DevTools (F12) → **Application** → **Cookies** → `https://login.mbrella.io`.
-3. Copy the values of the `auth0` and `did` cookies.
+2. Open [https://login.mbrella.io/authorize](https://login.mbrella.io/authorize) in the **same browser** (it will show an error page — that's normal).
+3. Open DevTools (F12) → **Application** → **Cookies** → `https://login.mbrella.io` and copy the `auth0` and `did` cookie values.
 4. Paste them in the integration setup form in Home Assistant.
 
 ### Token lifecycle
