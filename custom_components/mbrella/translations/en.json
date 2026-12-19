@@ -1,0 +1,65 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Account is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    },
+    "error": {
+      "invalid_auth": "Invalid or expired cookies. Please log in again and copy fresh cookies.",
+      "service_error": "Mbrella service error.",
+      "unknown": "Unknown error."
+    },
+    "step": {
+      "connection_init": {
+        "data": {
+          "auth0_cookie": "auth0 cookie",
+          "did_cookie": "did cookie"
+        },
+        "data_description": {
+          "auth0_cookie": "Value of the 'auth0' cookie from login.mbrella.io",
+          "did_cookie": "Value of the 'did' cookie from login.mbrella.io"
+        },
+        "description": "**Step 1:** Log in to Mbrella via [app.mbrella.io]({app_url})\n\n**Step 2:** Open [login.mbrella.io/authorize]({authorize_url}) in the same browser (it will show an error, that's normal)\n\n**Step 3:** Open DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `login.mbrella.io` and copy the `auth0` and `did` cookie values below.",
+        "title": "Mbrella"
+      },
+      "reauth_confirm": {
+        "data": {
+          "auth0_cookie": "auth0 cookie",
+          "did_cookie": "did cookie"
+        },
+        "description": "Your session has expired. Log in again at [app.mbrella.io]({app_url}), then open [login.mbrella.io/authorize]({authorize_url}) and paste fresh cookies below.",
+        "title": "Re-authenticate Mbrella"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "allowances_pending": { "name": "Allowances pending" },
+      "allowances_approved": { "name": "Allowances approved" },
+      "allowances_refused": { "name": "Allowances refused" },
+      "trips_count": { "name": "Trips this month" },
+      "trips_recent": { "name": "Recent trips" },
+      "allowance_amount": { "name": "Allowance this month" },
+      "km_this_month": { "name": "Kilometers this month" },
+      "total_allowance_yearly": { "name": "Total allowance" },
+      "connected": { "name": "Connected" }
+    }
+  },
+  "options": {
+    "error": {
+      "invalid_auth": "Invalid or expired cookies.",
+      "service_error": "Mbrella service error.",
+      "unknown": "Unknown error."
+    },
+    "step": {
+      "connection_init": {
+        "data": {
+          "auth0_cookie": "auth0 cookie",
+          "did_cookie": "did cookie"
+        },
+        "description": "Log in at [app.mbrella.io]({app_url}), then open [login.mbrella.io/authorize]({authorize_url}) and paste fresh cookies below.",
+        "title": "Mbrella"
+      }
+    }
+  }
+}

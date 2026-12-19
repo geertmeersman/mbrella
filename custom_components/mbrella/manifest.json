@@ -1,0 +1,14 @@
+{
+  "domain": "mbrella",
+  "name": "Mbrella",
+  "categories": ["energy"],
+  "codeowners": ["@geertmeersman"],
+  "config_flow": true,
+  "dependencies": ["http", "lovelace"],
+  "documentation": "https://github.com/geertmeersman/mbrella",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/geertmeersman/mbrella/issues",
+  "requirements": [],
+  "version": "v2.6.0"
+}
