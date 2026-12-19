@@ -1,0 +1,65 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Le compte est déjà configuré.",
+      "reauth_successful": "La ré-authentification a réussi."
+    },
+    "error": {
+      "invalid_auth": "Cookies invalides ou expirés. Veuillez vous reconnecter et copier de nouveaux cookies.",
+      "service_error": "Erreur du service Mbrella.",
+      "unknown": "Erreur inconnue."
+    },
+    "step": {
+      "connection_init": {
+        "data": {
+          "auth0_cookie": "cookie auth0",
+          "did_cookie": "cookie did"
+        },
+        "data_description": {
+          "auth0_cookie": "Valeur du cookie 'auth0' de login.mbrella.io",
+          "did_cookie": "Valeur du cookie 'did' de login.mbrella.io"
+        },
+        "description": "**Étape 1 :** Connectez-vous à Mbrella via [https://app.mbrella.io](https://app.mbrella.io)\n\n**Étape 2 :** Ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `https://login.mbrella.io` et copiez les valeurs des cookies `auth0` et `did` ci-dessous.",
+        "title": "Mbrella"
+      },
+      "reauth_confirm": {
+        "data": {
+          "auth0_cookie": "cookie auth0",
+          "did_cookie": "cookie did"
+        },
+        "description": "Votre session a expiré. Reconnectez-vous via [https://app.mbrella.io](https://app.mbrella.io), ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `https://login.mbrella.io` et collez les nouveaux cookies ci-dessous.",
+        "title": "Ré-authentification Mbrella"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "allowances_pending": { "name": "Allocations en attente" },
+      "allowances_approved": { "name": "Allocations approuvées" },
+      "allowances_refused": { "name": "Allocations refusées" },
+      "trips_count": { "name": "Trajets ce mois-ci" },
+      "trips_recent": { "name": "Trajets récents" },
+      "allowance_amount": { "name": "Allocation ce mois-ci" },
+      "km_this_month": { "name": "Kilomètres ce mois-ci" },
+      "total_allowance_yearly": { "name": "Allocation totale" },
+      "connected": { "name": "Connecté" }
+    }
+  },
+  "options": {
+    "error": {
+      "invalid_auth": "Cookies invalides ou expirés.",
+      "service_error": "Erreur du service Mbrella.",
+      "unknown": "Erreur inconnue."
+    },
+    "step": {
+      "connection_init": {
+        "data": {
+          "auth0_cookie": "cookie auth0",
+          "did_cookie": "cookie did"
+        },
+        "description": "Connectez-vous via [https://app.mbrella.io](https://app.mbrella.io), ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `https://login.mbrella.io` et collez les nouveaux cookies ci-dessous.",
+        "title": "Mbrella"
+      }
+    }
+  }
+}
