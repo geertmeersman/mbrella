@@ -121,12 +121,14 @@ class MbrellaDataUpdateCoordinator(DataUpdateCoordinator):
     config_entry: ConfigEntry
 
     def __init__(self, hass, config_entry, dev_reg, client: MbrellaClient) -> None:
+        """Initialize the coordinator."""
         super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=COORDINATOR_UPDATE_INTERVAL, config_entry=config_entry)
         self._device_registry = dev_reg
         self.client = client
         self._store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{config_entry.entry_id}.data")
 
     async def async_load_stored_data(self) -> None:
+        """Load previously stored data from disk."""
         stored = await self._store.async_load()
         if isinstance(stored, dict):
             self.data = {k: MbrellaItem(**v) for k, v in stored.items()}

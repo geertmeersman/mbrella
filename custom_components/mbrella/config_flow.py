@@ -22,7 +22,6 @@ from .const import (
     AUTH0_CLIENT_ID,
     AUTH0_ORG,
     AUTH0_REDIRECT_URI,
-    CONF_REFRESH_TOKEN,
     DOMAIN,
     NAME,
     TOKEN_URL,
@@ -125,6 +124,7 @@ class MbrellaCommonFlow(ABC, FlowHandler):
     """Base class for Mbrella flows."""
 
     def __init__(self, initial_data: MbrellaConfigEntryData) -> None:
+        """Initialize the flow."""
         self.initial_data = initial_data
         self.new_entry_data = MbrellaConfigEntryData()
         self.new_title: str | None = None
@@ -134,6 +134,7 @@ class MbrellaCommonFlow(ABC, FlowHandler):
         """Finish the flow."""
 
     def new_data(self):
+        """Return merged entry data."""
         return DEFAULT_ENTRY_DATA | self.initial_data | self.new_entry_data
 
     async def _async_validate_and_store(self, auth0_cookie: str, did_cookie: str) -> dict:
@@ -184,6 +185,10 @@ class MbrellaCommonFlow(ABC, FlowHandler):
             step_id="connection_init",
             data_schema=_FORM_SCHEMA,
             errors=errors,
+            description_placeholders={
+                "app_url": "https://app.mbrella.io",
+                "authorize_url": "https://login.mbrella.io/authorize",
+            },
         )
 
 
@@ -191,6 +196,7 @@ class MbrellaOptionsFlow(MbrellaCommonFlow, OptionsFlow):
     """Handle Mbrella options."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:
+        """Initialize options flow."""
         super().__init__(initial_data=config_entry.data)
 
     @callback
@@ -206,6 +212,7 @@ class MbrellaOptionsFlow(MbrellaCommonFlow, OptionsFlow):
         return self.async_create_entry(title="", data={})
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        """Handle options flow init."""
         return await self.async_step_connection_init(user_input)
 
 
@@ -215,11 +222,13 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
+        """Initialize config flow."""
         super().__init__(initial_data=DEFAULT_ENTRY_DATA)
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> MbrellaOptionsFlow:
+        """Return options flow."""
         return MbrellaOptionsFlow(config_entry)
 
     @callback
@@ -230,6 +239,7 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
+        """Handle user step."""
         return await self.async_step_connection_init(user_input)
 
     async def async_step_connection_init(self, user_input: dict | None = None) -> FlowResult:
@@ -264,9 +274,11 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_reauth(self, entry_data: dict) -> FlowResult:
+        """Handle re-auth."""
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(self, user_input: dict | None = None) -> FlowResult:
+        """Handle re-auth confirmation."""
         errors: dict = {}
         if user_input is not None:
             try:
@@ -290,4 +302,8 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=_FORM_SCHEMA,
             errors=errors,
+            description_placeholders={
+                "app_url": "https://app.mbrella.io",
+                "authorize_url": "https://login.mbrella.io/authorize",
+            },
         )

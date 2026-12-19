@@ -19,7 +19,7 @@
           "auth0_cookie": "Valeur du cookie 'auth0' de login.mbrella.io",
           "did_cookie": "Valeur du cookie 'did' de login.mbrella.io"
         },
-        "description": "**Étape 1 :** Connectez-vous à Mbrella via [https://app.mbrella.io](https://app.mbrella.io)\n\n**Étape 2 :** Ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `https://login.mbrella.io` et copiez les valeurs des cookies `auth0` et `did` ci-dessous.",
+        "description": "**Étape 1 :** Connectez-vous à Mbrella via [app.mbrella.io]({app_url})\n\n**Étape 2 :** Ouvrez [login.mbrella.io/authorize]({authorize_url}) dans le même navigateur (une page d'erreur s'affichera — c'est normal)\n\n**Étape 3 :** Ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `login.mbrella.io` et copiez les valeurs des cookies `auth0` et `did` ci-dessous.",
         "title": "Mbrella"
       },
       "reauth_confirm": {
@@ -27,7 +27,7 @@
           "auth0_cookie": "cookie auth0",
           "did_cookie": "cookie did"
         },
-        "description": "Votre session a expiré. Reconnectez-vous via [https://app.mbrella.io](https://app.mbrella.io), ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `https://login.mbrella.io` et collez les nouveaux cookies ci-dessous.",
+        "description": "Votre session a expiré. Reconnectez-vous via [app.mbrella.io]({app_url}), ouvrez ensuite [login.mbrella.io/authorize]({authorize_url}) et collez les nouveaux cookies ci-dessous.",
         "title": "Ré-authentification Mbrella"
       }
     }
@@ -57,7 +57,7 @@
           "auth0_cookie": "cookie auth0",
           "did_cookie": "cookie did"
         },
-        "description": "Connectez-vous via [https://app.mbrella.io](https://app.mbrella.io), ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `https://login.mbrella.io` et collez les nouveaux cookies ci-dessous.",
+        "description": "Connectez-vous via [app.mbrella.io]({app_url}), ouvrez ensuite [login.mbrella.io/authorize]({authorize_url}) et collez les nouveaux cookies ci-dessous.",
         "title": "Mbrella"
       }
     }

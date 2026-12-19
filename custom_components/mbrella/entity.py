@@ -24,6 +24,7 @@ class MbrellaEntity(CoordinatorEntity[MbrellaDataUpdateCoordinator]):
     _attr_has_entity_name = True
 
     def __init__(self, coordinator, description: EntityDescription, item: MbrellaItem) -> None:
+        """Initialize the entity."""
         super().__init__(coordinator)
         self.entity_description = description
         self._item = item
@@ -53,8 +54,10 @@ class MbrellaEntity(CoordinatorEntity[MbrellaDataUpdateCoordinator]):
 
     @property
     def item(self) -> MbrellaItem:
+        """Return the Mbrella item."""
         return self._item
 
     @property
     def available(self) -> bool:
+        """Return entity availability."""
         return self._item is not None

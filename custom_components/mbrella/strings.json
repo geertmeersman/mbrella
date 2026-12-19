@@ -19,7 +19,7 @@
           "auth0_cookie": "Value of the 'auth0' cookie from login.mbrella.io",
           "did_cookie": "Value of the 'did' cookie from login.mbrella.io"
         },
-        "description": "**Step 1:** Log in to Mbrella via [https://app.mbrella.io](https://app.mbrella.io)\n\n**Step 2:** Open [https://login.mbrella.io/authorize](https://login.mbrella.io/authorize) in the same browser (it will show an error, that's normal)\n\n**Step 3:** Open DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `https://login.mbrella.io` and copy the `auth0` and `did` cookie values below.",
+        "description": "**Step 1:** Log in to Mbrella via [app.mbrella.io]({app_url})\n\n**Step 2:** Open [login.mbrella.io/authorize]({authorize_url}) in the same browser (it will show an error, that's normal)\n\n**Step 3:** Open DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `login.mbrella.io` and copy the `auth0` and `did` cookie values below.",
         "title": "Mbrella"
       },
       "reauth_confirm": {
@@ -27,7 +27,7 @@
           "auth0_cookie": "auth0 cookie",
           "did_cookie": "did cookie"
         },
-        "description": "Your session has expired. Log in again at [https://app.mbrella.io](https://app.mbrella.io), then open [https://login.mbrella.io/authorize](https://login.mbrella.io/authorize) and paste fresh cookies below.",
+        "description": "Your session has expired. Log in again at [app.mbrella.io]({app_url}), then open [login.mbrella.io/authorize]({authorize_url}) and paste fresh cookies below.",
         "title": "Re-authenticate Mbrella"
       }
     }
@@ -57,7 +57,7 @@
           "auth0_cookie": "auth0 cookie",
           "did_cookie": "did cookie"
         },
-        "description": "Log in at [https://app.mbrella.io](https://app.mbrella.io), then open [https://login.mbrella.io/authorize](https://login.mbrella.io/authorize) and paste fresh cookies below.",
+        "description": "Log in at [app.mbrella.io]({app_url}), then open [login.mbrella.io/authorize]({authorize_url}) and paste fresh cookies below.",
         "title": "Mbrella"
       }
     }

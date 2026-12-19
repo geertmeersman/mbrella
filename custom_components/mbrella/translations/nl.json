@@ -19,7 +19,7 @@
           "auth0_cookie": "Waarde van de 'auth0' cookie van login.mbrella.io",
           "did_cookie": "Waarde van de 'did' cookie van login.mbrella.io"
         },
-        "description": "**Stap 1:** Meld u aan bij Mbrella via [https://app.mbrella.io](https://app.mbrella.io)\n\n**Stap 2:** Open DevTools (F12) \u2192 **Applicatie** \u2192 **Cookies** \u2192 `https://login.mbrella.io` en kopieer de waarden van de `auth0` en `did` cookies hieronder.",
+        "description": "**Stap 1:** Meld u aan bij Mbrella via [app.mbrella.io]({app_url})\n\n**Stap 2:** Open [login.mbrella.io/authorize]({authorize_url}) in dezelfde browser (er verschijnt een foutpagina — dat is normaal)\n\n**Stap 3:** Open DevTools (F12) \u2192 **Applicatie** \u2192 **Cookies** \u2192 `login.mbrella.io` en kopieer de waarden van de `auth0` en `did` cookies hieronder.",
         "title": "Mbrella"
       },
       "reauth_confirm": {
@@ -27,7 +27,7 @@
           "auth0_cookie": "auth0 cookie",
           "did_cookie": "did cookie"
         },
-        "description": "Uw sessie is verlopen. Meld u opnieuw aan via [https://app.mbrella.io](https://app.mbrella.io), open daarna DevTools (F12) \u2192 **Applicatie** \u2192 **Cookies** \u2192 `https://login.mbrella.io` en plak de nieuwe cookies hieronder.",
+        "description": "Uw sessie is verlopen. Meld u opnieuw aan via [app.mbrella.io]({app_url}), open daarna [login.mbrella.io/authorize]({authorize_url}) en plak de nieuwe cookies hieronder.",
         "title": "Mbrella herauthenticatie"
       }
     }
@@ -57,7 +57,7 @@
           "auth0_cookie": "auth0 cookie",
           "did_cookie": "did cookie"
         },
-        "description": "Meld u aan via [https://app.mbrella.io](https://app.mbrella.io), open daarna DevTools (F12) \u2192 **Applicatie** \u2192 **Cookies** \u2192 `https://login.mbrella.io` en plak de nieuwe cookies hieronder.",
+        "description": "Meld u aan via [app.mbrella.io]({app_url}), open daarna [login.mbrella.io/authorize]({authorize_url}) en plak de nieuwe cookies hieronder.",
         "title": "Mbrella"
       }
     }

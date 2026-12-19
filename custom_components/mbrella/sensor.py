@@ -38,6 +38,7 @@ SENSOR_DESCRIPTIONS: list[MbrellaSensorDescription] = [
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+    """Set up Mbrella sensors from a config entry."""
     coordinator: MbrellaDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[MbrellaSensor] = []
     SUPPORTED_KEYS = {d.key: d for d in SENSOR_DESCRIPTIONS}
@@ -63,14 +64,17 @@ class MbrellaSensor(MbrellaEntity, SensorEntity):
     _attr_should_poll = False
 
     def __init__(self, coordinator, description: EntityDescription, item: MbrellaItem) -> None:
+        """Initialize the sensor."""
         super().__init__(coordinator, description, item)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
+        """Return extra state attributes."""
         if not self.coordinator.data:
             return {}
         return {"last_synced": self.last_synced, **self.item.extra_attributes}
 
     @property
     def native_value(self) -> StateType:
+        """Return the sensor value."""
         return self.item.state

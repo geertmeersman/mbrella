@@ -150,8 +150,8 @@ class MbrellaClient:
             self._refresh_access_token()
             return self._jwt_user_info()
         jwt = _decode_jwt(self._access_token)
-        # Refresh proactively if token expires within 10 minutes
-        if jwt.get("exp", 0) - time.time() < 600:
+        # Refresh proactively if token expires within 25 minutes
+        if jwt.get("exp", 0) - time.time() < 1500:
             _LOGGER.debug("[MbrellaClient|login] token expiring soon, refreshing")
             self._refresh_access_token()
         return self._jwt_user_info()
