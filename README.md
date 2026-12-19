@@ -86,16 +86,51 @@ A Home Assistant integration to monitor your **Mbrella** mobility budget.
 
 ## Authentication
 
-This integration uses Auth0 session cookies to authenticate with the Mbrella API. Since Mbrella does not provide a public API, authentication is done by reusing the browser session.
+Mbrella uses [Auth0](https://auth0.com) with a browser-based login flow (no username/password API). This integration works by reusing your existing browser session.
 
-**Setup steps:**
+### How it works
+
+```
+Browser login (app.mbrella.io)
+        │
+        ▼
+  Auth0 session cookies
+  (auth0 + did cookies)
+        │
+        ▼
+  Silent OAuth2 authorize
+  (code flow with PKCE)
+        │
+        ▼
+  access_token + refresh_token
+        │
+        ▼
+  DPoP token rotation (every 20 min)
+  ──────────────────────────────────
+  refresh_token → new access_token
+                + new refresh_token
+```
+
+### Initial setup
 
 1. Log in to [https://app.mbrella.io](https://app.mbrella.io) in your browser.
 2. Open DevTools (F12) → **Application** → **Cookies** → `https://login.mbrella.io`.
 3. Copy the values of the `auth0` and `did` cookies.
-4. Paste them in the integration setup form.
+4. Paste them in the integration setup form in Home Assistant.
 
-The integration will automatically refresh tokens using DPoP (Demonstrating Proof of Possession) and rotate them every 20 minutes. You will only need to re-enter cookies if Home Assistant is offline for more than 1 hour.
+### Token lifecycle
+
+| What | Lifetime | How renewed |
+|------|----------|-------------|
+| Access token | 60 min | Automatically via DPoP refresh |
+| Refresh token | 60 min (rotates) | Automatically every 20 min |
+| Auth0 session (cookies) | Browser session | Manually via re-auth flow |
+
+As long as Home Assistant is running, tokens are rotated automatically every 20 minutes and you never need to re-enter cookies. If Home Assistant is **offline for more than 1 hour**, both the access token and refresh token will have expired. In that case, Home Assistant will show a **re-authentication notification** asking for fresh cookies.
+
+### DPoP (Demonstrating Proof of Possession)
+
+The Mbrella app uses [DPoP](https://datatracker.ietf.org/doc/html/rfc9449) — a security mechanism that cryptographically binds tokens to a specific keypair. This integration generates an EC P-256 keypair on first setup, stores it in the config entry, and includes a signed DPoP proof with every token refresh request. This matches the behaviour of the official Mbrella Android app.
 
 ---
 
