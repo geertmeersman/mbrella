@@ -227,7 +227,7 @@ class MbrellaClient:
                     f"/public/employees/{employee_id}/trips/stats",
                     params={"dateFrom": month_start, "dateTo": today.isoformat()},
                 )
-        
+
                 # Monthly breakdown from trips list — always rebuild from scratch for current year
                 existing_monthly = {}
                 if f"{emp_key}_trips_count" in (stored_data or {}):
