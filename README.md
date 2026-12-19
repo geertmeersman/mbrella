@@ -14,6 +14,7 @@ A Home Assistant integration to monitor your **Mbrella** mobility budget.
 
 [![MIT License](https://img.shields.io/github/license/geertmeersman/mbrella?style=flat-square)](https://github.com/geertmeersman/mbrella/blob/master/LICENSE)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=flat-square)](https://github.com/hacs/integration)
+
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg?style=flat-square)](https://my.home-assistant.io/redirect/hacs_repository/?owner=geertmeersman&repository=mbrella&category=integration)
 
 [![GitHub Issues](https://img.shields.io/github/issues/geertmeersman/mbrella)](https://github.com/geertmeersman/mbrella/issues)
