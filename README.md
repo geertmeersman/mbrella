@@ -1,4 +1,4 @@
-<img src="https://github.com/geertmeersman/mbrella/raw/main/images/logo.png"
+<img src="https://github.com/geertmeersman/mbrella/raw/main/custom_components/mbrella/brand/logo.png"
      alt="Mbrella Logo"
      align="right"
      style="width: 200px; margin-right: 10px;" />
