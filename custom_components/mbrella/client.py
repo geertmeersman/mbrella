@@ -175,7 +175,7 @@ class MbrellaClient:
             self._access_token = None
             self._refresh_access_token()
             r = self.session.get(url, params=params, timeout=REQUEST_TIMEOUT)
-            _LOGGER.debug("[MbrellaClient|_get] after refresh status=%s body=%s", r.status_code, r.text[:200])
+            _LOGGER.debug("[MbrellaClient|_get] after refresh status=%s", r.status_code)
             if r.status_code in (401, 403):
                 raise BadCredentialsException("Token refresh failed")
         if r.status_code != 200:
@@ -190,7 +190,7 @@ class MbrellaClient:
         me = self._get("/public/users/me")
         user_id = me["id"]
         email = me["email"]
-        _LOGGER.debug("[MbrellaClient|fetch_data] user_id=%s email=%s", user_id, email)
+        _LOGGER.debug("[MbrellaClient|fetch_data] user_id=%s", user_id)
 
         device_key = _format_key(f"user_{email}")
         device_name = email
@@ -202,7 +202,7 @@ class MbrellaClient:
         # Step 2: get organisation memberships → employee_id + org_id
         memberships = self._get("/public/users/me/organisation_memberships")
         membership_list = memberships.get("data", [])
-        _LOGGER.debug("[MbrellaClient|fetch_data] %d membership(s)", len(membership_list))
+        _LOGGER.debug("[MbrellaClient|fetch_data] %d membership(s)", len(membership_list))  # noqa: S105
 
         for membership in membership_list:
             employee_id = membership["id"]
@@ -227,8 +227,7 @@ class MbrellaClient:
                     f"/public/employees/{employee_id}/trips/stats",
                     params={"dateFrom": month_start, "dateTo": today.isoformat()},
                 )
-                _LOGGER.debug("[MbrellaClient|fetch_data] trip_stats=%s", trip_stats)
-
+        
                 # Monthly breakdown from trips list — always rebuild from scratch for current year
                 existing_monthly = {}
                 if f"{emp_key}_trips_count" in (stored_data or {}):
@@ -412,5 +411,5 @@ class MbrellaClient:
             except MbrellaServiceException as e:
                 _LOGGER.debug("[MbrellaClient|fetch_data] allowance dist failed: %s", e)
 
-        _LOGGER.debug("[MbrellaClient|fetch_data] %d items fetched: %s", len(data), {k: v.state for k, v in data.items()})
+        _LOGGER.debug("[MbrellaClient|fetch_data] %d items fetched", len(data))
         return data
