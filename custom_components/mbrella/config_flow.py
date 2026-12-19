@@ -201,6 +201,7 @@ class MbrellaOptionsFlow(MbrellaCommonFlow, OptionsFlow):
 
     @callback
     def finish_flow(self) -> FlowResult:
+        """Finish the options flow by updating the config entry."""
         new_data = DEFAULT_ENTRY_DATA | self.initial_data | self.new_entry_data
         if self.config_entry:
             self.hass.config_entries.async_update_entry(
@@ -233,6 +234,7 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
 
     @callback
     def finish_flow(self) -> FlowResult:
+        """Finish the config flow by creating a new entry."""
         return self.async_create_entry(
             title=self.new_title or NAME,
             data=DEFAULT_ENTRY_DATA | self.new_entry_data,
@@ -307,3 +309,4 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
                 "authorize_url": "https://login.mbrella.io/authorize",
             },
         )
+
