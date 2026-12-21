@@ -10,14 +10,13 @@ import time
 
 from requests import Session
 
-from .const import (
-    API_URL,
-    AUTH0_CLIENT_ID,
-    REQUEST_TIMEOUT,
-    TOKEN_URL,
-)
+from .const import API_URL, AUTH0_CLIENT_ID, REQUEST_TIMEOUT, TOKEN_URL
 from .dpop import generate_dpop_keypair, generate_dpop_proof
-from .exceptions import BadCredentialsException, MbrellaAuthExpiredException, MbrellaServiceException
+from .exceptions import (
+    BadCredentialsException,
+    MbrellaAuthExpiredException,
+    MbrellaServiceException,
+)
 from .models import MbrellaItem
 
 _LOGGER = logging.getLogger(__name__)
@@ -65,18 +64,26 @@ class MbrellaClient:
             _LOGGER.debug("[MbrellaClient] generated new DPoP keypair")
         self._dpop_nonce: str | None = None
         self.session = Session()
-        self.session.headers.update({
-            "Accept": "application/json; version=1.0",
-            "Origin": "https://app.mbrella.io",
-            "Referer": "https://app.mbrella.io/",
-        })
+        self.session.headers.update(
+            {
+                "Accept": "application/json; version=1.0",
+                "Origin": "https://app.mbrella.io",
+                "Referer": "https://app.mbrella.io/",
+            }
+        )
         if access_token:
             self.session.headers.update({"Authorization": f"Bearer {access_token}"})
 
-    def _dpop_proof(self, method: str, url: str, access_token: str | None = None) -> str:
+    def _dpop_proof(
+        self, method: str, url: str, access_token: str | None = None
+    ) -> str:
         return generate_dpop_proof(
-            self._dpop_private_key, self._dpop_public_jwk,
-            method, url, access_token, self._dpop_nonce,
+            self._dpop_private_key,
+            self._dpop_public_jwk,
+            method,
+            url,
+            access_token,
+            self._dpop_nonce,
         )
 
     def _refresh_access_token(self) -> None:
@@ -101,30 +108,60 @@ class MbrellaClient:
         # Auth0 may require a DPoP nonce — retry once with the nonce
         if r.status_code == 400 and "use_dpop_nonce" in r.text:
             self._dpop_nonce = r.headers.get("DPoP-Nonce")
-            _LOGGER.debug("[MbrellaClient|_refresh_access_token] retrying with DPoP nonce")
+            _LOGGER.debug(
+                "[MbrellaClient|_refresh_access_token] retrying with DPoP nonce"
+            )
             dpop = self._dpop_proof("POST", TOKEN_URL)
             r = self.session.post(
                 TOKEN_URL,
-                headers={"Content-Type": "application/x-www-form-urlencoded", "DPoP": dpop},
-                data={"grant_type": "refresh_token", "client_id": AUTH0_CLIENT_ID, "refresh_token": self.refresh_token},
+                headers={
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "DPoP": dpop,
+                },
+                data={
+                    "grant_type": "refresh_token",
+                    "client_id": AUTH0_CLIENT_ID,
+                    "refresh_token": self.refresh_token,
+                },
                 timeout=REQUEST_TIMEOUT,
             )
-            _LOGGER.debug("[MbrellaClient|_refresh_access_token] retry status=%s", r.status_code)
+            _LOGGER.debug(
+                "[MbrellaClient|_refresh_access_token] retry status=%s", r.status_code
+            )
 
         if r.status_code in (401, 403) and self._auth0_cookie and self._did_cookie:
-            _LOGGER.debug("[MbrellaClient|_refresh_access_token] refresh token expired, re-authenticating via cookies")
+            _LOGGER.debug(
+                "[MbrellaClient|_refresh_access_token] refresh token expired, re-authenticating via cookies"
+            )
             from .config_flow import _get_token_via_cookies
+
             try:
-                token_data = _get_token_via_cookies(self._auth0_cookie, self._did_cookie)
+                token_data = _get_token_via_cookies(
+                    self._auth0_cookie, self._did_cookie
+                )
             except BadCredentialsException as e:
-                _LOGGER.debug("[MbrellaClient|_refresh_access_token] cookie fallback failed: %s", e)
-                raise MbrellaAuthExpiredException("Refresh token and cookies both expired") from e
+                _LOGGER.debug(
+                    "[MbrellaClient|_refresh_access_token] cookie fallback failed: %s",
+                    e,
+                )
+                raise MbrellaAuthExpiredException(
+                    "Refresh token and cookies both expired"
+                ) from e
             self._access_token = token_data["access_token"]
             self.refresh_token = token_data["refresh_token"]
-            self.session.headers.update({"Authorization": f"Bearer {self._access_token}"})
+            self.session.headers.update(
+                {"Authorization": f"Bearer {self._access_token}"}
+            )
             jwt = _decode_jwt(self._access_token)
-            _LOGGER.debug("[MbrellaClient|_refresh_access_token] re-auth OK sub=%s", jwt.get("sub"))
-            self._new_token_data = {**token_data, "dpop_private_key": self._dpop_private_key, "dpop_public_jwk": self._dpop_public_jwk}
+            _LOGGER.debug(
+                "[MbrellaClient|_refresh_access_token] re-auth OK sub=%s",
+                jwt.get("sub"),
+            )
+            self._new_token_data = {
+                **token_data,
+                "dpop_private_key": self._dpop_private_key,
+                "dpop_public_jwk": self._dpop_public_jwk,
+            }
             return
 
         if r.status_code in (401, 403):
@@ -144,9 +181,17 @@ class MbrellaClient:
 
         self.session.headers.update({"Authorization": f"Bearer {self._access_token}"})
         jwt = _decode_jwt(self._access_token)
-        _LOGGER.debug("[MbrellaClient|_refresh_access_token] token for sub=%s exp=%s", jwt.get("sub"), jwt.get("exp"))
+        _LOGGER.debug(
+            "[MbrellaClient|_refresh_access_token] token for sub=%s exp=%s",
+            jwt.get("sub"),
+            jwt.get("exp"),
+        )
         # Signal coordinator to persist the rotated refresh token + DPoP keypair
-        self._new_token_data = {**data, "dpop_private_key": self._dpop_private_key, "dpop_public_jwk": self._dpop_public_jwk}
+        self._new_token_data = {
+            **data,
+            "dpop_private_key": self._dpop_private_key,
+            "dpop_public_jwk": self._dpop_public_jwk,
+        }
 
     def login(self) -> dict:
         """Ensure we have a valid token and return user info."""
@@ -206,7 +251,9 @@ class MbrellaClient:
         # Step 2: get organisation memberships → employee_id + org_id
         memberships = self._get("/public/users/me/organisation_memberships")
         membership_list = memberships.get("data", [])
-        _LOGGER.debug("[MbrellaClient|fetch_data] %d membership(s)", len(membership_list))  # noqa: S105
+        _LOGGER.debug(
+            "[MbrellaClient|fetch_data] %d membership(s)", len(membership_list)
+        )  # noqa: S105
 
         for membership in membership_list:
             employee_id = membership["id"]
@@ -236,14 +283,23 @@ class MbrellaClient:
                 existing_monthly = {}
                 if f"{emp_key}_trips_count" in (stored_data or {}):
                     existing_monthly = {
-                        k: v for k, v in stored_data[f"{emp_key}_trips_count"].extra_attributes.get("monthly", {}).items()
-                        if not k.startswith(str(today.year))  # keep previous years, rebuild current year
+                        k: v
+                        for k, v in stored_data[f"{emp_key}_trips_count"]
+                        .extra_attributes.get("monthly", {})
+                        .items()
+                        if not k.startswith(
+                            str(today.year)
+                        )  # keep previous years, rebuild current year
                     }
 
                 # Fetch all trips this year to build monthly breakdown
                 trips_resp = self._get(
                     f"/public/employees/{employee_id}/trips",
-                    params={"limit": 200, "dateFrom": year_start, "dateTo": today.isoformat()},
+                    params={
+                        "limit": 200,
+                        "dateFrom": year_start,
+                        "dateTo": today.isoformat(),
+                    },
                 )
                 monthly: dict[str, dict] = dict(existing_monthly)
                 recent_trips_list = []
@@ -251,18 +307,24 @@ class MbrellaClient:
                     month = trip["tripDate"][:7]
                     if month not in monthly:
                         monthly[month] = {"km": 0.0, "amount": 0.0, "trips": 0}
-                    monthly[month]["km"] = round(monthly[month]["km"] + trip.get("totalDistance", 0) / 1000, 2)
-                    monthly[month]["amount"] = round(monthly[month]["amount"] + trip.get("totalAmount", 0) / 100, 2)
+                    monthly[month]["km"] = round(
+                        monthly[month]["km"] + trip.get("totalDistance", 0) / 1000, 2
+                    )
+                    monthly[month]["amount"] = round(
+                        monthly[month]["amount"] + trip.get("totalAmount", 0) / 100, 2
+                    )
                     monthly[month]["trips"] += 1
                     if len(recent_trips_list) < 20:
-                        recent_trips_list.append({
-                            "date": trip["tripDate"],
-                            "name": trip.get("name", ""),
-                            "km": round(trip.get("totalDistance", 0) / 1000, 2),
-                            "amount": round(trip.get("totalAmount", 0) / 100, 2),
-                            "transport": trip.get("mainTransportMode", ""),
-                            "round_trip": trip.get("isRoundTrip", False),
-                        })
+                        recent_trips_list.append(
+                            {
+                                "date": trip["tripDate"],
+                                "name": trip.get("name", ""),
+                                "km": round(trip.get("totalDistance", 0) / 1000, 2),
+                                "amount": round(trip.get("totalAmount", 0) / 100, 2),
+                                "transport": trip.get("mainTransportMode", ""),
+                                "round_trip": trip.get("isRoundTrip", False),
+                            }
+                        )
 
                 key = f"{emp_key}_trips_count"
                 data[key] = MbrellaItem(
@@ -279,7 +341,9 @@ class MbrellaClient:
                         "registered_km": trip_stats.get("registeredKilometersSum"),
                         "co2_emissions_g": trip_stats.get("co2EmissionsSum"),
                         "main_transport_mode": trip_stats.get("mainTransportMode"),
-                        "homeworking_percentage": trip_stats.get("homeworkingPercentage"),
+                        "homeworking_percentage": trip_stats.get(
+                            "homeworkingPercentage"
+                        ),
                         "month": month_start[:7],
                         "monthly": dict(sorted(monthly.items())),
                     },
@@ -343,9 +407,17 @@ class MbrellaClient:
                 for status in ["pending", "approved", "refused"]:
                     allowances_resp = self._get(
                         f"/public/organisations/{org_id}/allowances",
-                        params={"employeeId": employee_id, "limit": 50, "validationStatus": status},
+                        params={
+                            "employeeId": employee_id,
+                            "limit": 50,
+                            "validationStatus": status,
+                        },
                     )
-                    total_amount = round(sum(a.get("amount", 0) for a in allowances_resp.get("data", [])) / 100, 2)
+                    total_amount = round(
+                        sum(a.get("amount", 0) for a in allowances_resp.get("data", []))
+                        / 100,
+                        2,
+                    )
                     count = allowances_resp.get("total", 0)
                     recent = [
                         {
@@ -376,7 +448,9 @@ class MbrellaClient:
                         },
                     )
             except MbrellaServiceException as e:
-                _LOGGER.debug("[MbrellaClient|fetch_data] allowances status failed: %s", e)
+                _LOGGER.debug(
+                    "[MbrellaClient|fetch_data] allowances status failed: %s", e
+                )
 
             # Allowance distribution — current year + cached history
             try:
@@ -385,7 +459,9 @@ class MbrellaClient:
                 existing_key = f"{emp_key}_total_allowance"
                 yearly_data = {}
                 if existing_key in (stored_data or {}):
-                    yearly_data = stored_data[existing_key].extra_attributes.get("yearly", {})
+                    yearly_data = stored_data[existing_key].extra_attributes.get(
+                        "yearly", {}
+                    )
 
                 # Always fetch current year
                 dist = self._get(
@@ -393,7 +469,9 @@ class MbrellaClient:
                     params={"employeeId": employee_id, "year": today.year},
                 )
                 yearly_data[str(today.year)] = round(
-                    sum(d.get("totalAmount", 0) for d in dist.get("distribution", [])) / 100, 2
+                    sum(d.get("totalAmount", 0) for d in dist.get("distribution", []))
+                    / 100,
+                    2,
                 )
 
                 key = f"{emp_key}_total_allowance"
@@ -409,7 +487,13 @@ class MbrellaClient:
                     extra_attributes={
                         "year": today.year,
                         "yearly": yearly_data,
-                        "distribution": [{**d, "totalAmount": round(d.get("totalAmount", 0) / 100, 2)} for d in dist.get("distribution", [])],
+                        "distribution": [
+                            {
+                                **d,
+                                "totalAmount": round(d.get("totalAmount", 0) / 100, 2),
+                            }
+                            for d in dist.get("distribution", [])
+                        ],
                     },
                 )
             except MbrellaServiceException as e:
