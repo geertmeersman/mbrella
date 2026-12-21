@@ -17,7 +17,7 @@ from .const import (
     TOKEN_URL,
 )
 from .dpop import generate_dpop_keypair, generate_dpop_proof
-from .exceptions import BadCredentialsException, MbrellaServiceException
+from .exceptions import BadCredentialsException, MbrellaAuthExpiredException, MbrellaServiceException
 from .models import MbrellaItem
 
 _LOGGER = logging.getLogger(__name__)
@@ -114,7 +114,11 @@ class MbrellaClient:
         if r.status_code in (401, 403) and self._auth0_cookie and self._did_cookie:
             _LOGGER.debug("[MbrellaClient|_refresh_access_token] refresh token expired, re-authenticating via cookies")
             from .config_flow import _get_token_via_cookies
-            token_data = _get_token_via_cookies(self._auth0_cookie, self._did_cookie)
+            try:
+                token_data = _get_token_via_cookies(self._auth0_cookie, self._did_cookie)
+            except BadCredentialsException as e:
+                _LOGGER.debug("[MbrellaClient|_refresh_access_token] cookie fallback failed: %s", e)
+                raise MbrellaAuthExpiredException("Refresh token and cookies both expired") from e
             self._access_token = token_data["access_token"]
             self.refresh_token = token_data["refresh_token"]
             self.session.headers.update({"Authorization": f"Bearer {self._access_token}"})
@@ -124,7 +128,7 @@ class MbrellaClient:
             return
 
         if r.status_code in (401, 403):
-            raise BadCredentialsException("Refresh token invalid or expired")
+            raise MbrellaAuthExpiredException("Refresh token invalid or expired")
         if r.status_code != 200:
             raise MbrellaServiceException(f"Token refresh HTTP {r.status_code}")
 
