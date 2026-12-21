@@ -17,7 +17,12 @@ from requests.exceptions import ConnectionError
 
 from .client import MbrellaClient
 from .const import CONF_REFRESH_TOKEN, COORDINATOR_UPDATE_INTERVAL, DOMAIN, PLATFORMS
-from .exceptions import BadCredentialsException, MbrellaAuthExpiredException, MbrellaException, MbrellaServiceException
+from .exceptions import (
+    BadCredentialsException,
+    MbrellaAuthExpiredException,
+    MbrellaException,
+    MbrellaServiceException,
+)
 from .models import MbrellaItem
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,19 +53,35 @@ async def _async_register_card(hass: HomeAssistant) -> None:
     hass.data[DOMAIN][CARD_REGISTERED] = True
 
     from homeassistant.loader import async_get_integration
+
     integration = await async_get_integration(hass, DOMAIN)
     url = f"{CARD_URL}?v={integration.version}"
 
     data = hass.data.get(LOVELACE_DOMAIN)
-    resources = (data.get("resources") if isinstance(data, dict) else getattr(data, "resources", None)) if data else None
+    resources = (
+        (
+            data.get("resources")
+            if isinstance(data, dict)
+            else getattr(data, "resources", None)
+        )
+        if data
+        else None
+    )
 
     if resources is None or not hasattr(resources, "async_create_item"):
-        _LOGGER.warning("Add %s as a JavaScript module under Settings -> Dashboards -> Resources", url)
+        _LOGGER.warning(
+            "Add %s as a JavaScript module under Settings -> Dashboards -> Resources",
+            url,
+        )
         return
 
     try:
         await resources.async_get_info()
-        existing = [item for item in (resources.async_items() or []) if str(item.get("url", "")).split("?", 1)[0] == CARD_URL]
+        existing = [
+            item
+            for item in (resources.async_items() or [])
+            if str(item.get("url", "")).split("?", 1)[0] == CARD_URL
+        ]
         if not existing:
             await resources.async_create_item({"res_type": "module", "url": url})
             _LOGGER.debug("Lovelace card registered: %s", url)
@@ -68,7 +89,9 @@ async def _async_register_card(hass: HomeAssistant) -> None:
             await resources.async_update_item(existing[0]["id"], {"url": url})
             _LOGGER.debug("Lovelace card updated: %s", url)
     except (HomeAssistantError, KeyError, TypeError, ValueError) as err:
-        _LOGGER.warning("Could not register Lovelace card (%s). Add %s manually.", err, url)
+        _LOGGER.warning(
+            "Could not register Lovelace card (%s). Add %s manually.", err, url
+        )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -88,18 +111,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     dev_reg = dr.async_get(hass)
     hass.data[DOMAIN][entry.entry_id] = coordinator = MbrellaDataUpdateCoordinator(
-        hass, config_entry=entry, dev_reg=dev_reg, client=client,
+        hass,
+        config_entry=entry,
+        dev_reg=dev_reg,
+        client=client,
     )
 
     await coordinator.async_load_stored_data()
 
     # Persist DPoP keypair if not yet stored (first run or migration)
     if not entry.data.get("dpop_private_key"):
-        hass.config_entries.async_update_entry(entry, data={
-            **entry.data,
-            "dpop_private_key": client._dpop_private_key,
-            "dpop_public_jwk": client._dpop_public_jwk,
-        })
+        hass.config_entries.async_update_entry(
+            entry,
+            data={
+                **entry.data,
+                "dpop_private_key": client._dpop_private_key,
+                "dpop_public_jwk": client._dpop_public_jwk,
+            },
+        )
         _LOGGER.debug("[mbrella|async_setup_entry] persisted new DPoP keypair")
 
     await coordinator.async_config_entry_first_refresh()
@@ -127,18 +156,33 @@ class MbrellaDataUpdateCoordinator(DataUpdateCoordinator):
     config_entry: ConfigEntry
 
     def __init__(self, hass, config_entry, dev_reg, client: MbrellaClient) -> None:
-        super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=COORDINATOR_UPDATE_INTERVAL, config_entry=config_entry)
+        """Initialize coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            name=DOMAIN,
+            update_interval=COORDINATOR_UPDATE_INTERVAL,
+            config_entry=config_entry,
+        )
         self._device_registry = dev_reg
         self.client = client
-        self._store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{config_entry.entry_id}.data")
+        self._store = Store(
+            hass, STORAGE_VERSION, f"{DOMAIN}.{config_entry.entry_id}.data"
+        )
 
     async def async_load_stored_data(self) -> None:
+        """Load persisted data from storage."""
         stored = await self._store.async_load()
         if isinstance(stored, dict):
             self.data = {k: MbrellaItem(**v) for k, v in stored.items()}
-            _LOGGER.debug("[MbrellaDataUpdateCoordinator|async_load_stored_data] loaded %d items", len(self.data))
+            _LOGGER.debug(
+                "[MbrellaDataUpdateCoordinator|async_load_stored_data] loaded %d items",
+                len(self.data),
+            )
         else:
-            _LOGGER.debug("[MbrellaDataUpdateCoordinator|async_load_stored_data] no stored data found")
+            _LOGGER.debug(
+                "[MbrellaDataUpdateCoordinator|async_load_stored_data] no stored data found"
+            )
 
     async def _async_update_data(self) -> dict | None:
         _LOGGER.debug("[MbrellaDataUpdateCoordinator|_async_update_data] fetching data")
@@ -147,7 +191,7 @@ class MbrellaDataUpdateCoordinator(DataUpdateCoordinator):
                 self.client.fetch_data, self.data
             )
             # Persist new token if re-authenticated via cookies
-            if getattr(self.client, '_new_token_data', None):
+            if getattr(self.client, "_new_token_data", None):
                 new_token = self.client._new_token_data
                 self.client._new_token_data = None
                 updated = {
@@ -163,10 +207,17 @@ class MbrellaDataUpdateCoordinator(DataUpdateCoordinator):
                     self.client._did_cookie = new_token["did_cookie"]
                 updated["dpop_private_key"] = self.client._dpop_private_key
                 updated["dpop_public_jwk"] = self.client._dpop_public_jwk
-                self.hass.config_entries.async_update_entry(self.config_entry, data=updated)
-                _LOGGER.debug("[MbrellaDataUpdateCoordinator] persisted new token+cookies+dpop after re-auth")
+                self.hass.config_entries.async_update_entry(
+                    self.config_entry, data=updated
+                )
+                _LOGGER.debug(
+                    "[MbrellaDataUpdateCoordinator] persisted new token+cookies+dpop after re-auth"
+                )
             await self._store.async_save({k: vars(v) for k, v in data.items()})
-            _LOGGER.debug("[MbrellaDataUpdateCoordinator|_async_update_data] saved %d items", len(data))
+            _LOGGER.debug(
+                "[MbrellaDataUpdateCoordinator|_async_update_data] saved %d items",
+                len(data),
+            )
             return data
         except MbrellaAuthExpiredException as exception:
             raise ConfigEntryAuthFailed(exception) from exception

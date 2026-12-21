@@ -34,15 +34,33 @@
   },
   "entity": {
     "sensor": {
-      "allowances_pending": { "name": "Allowances pending" },
-      "allowances_approved": { "name": "Allowances approved" },
-      "allowances_refused": { "name": "Allowances refused" },
-      "trips_count": { "name": "Trips this month" },
-      "trips_recent": { "name": "Recent trips" },
-      "allowance_amount": { "name": "Allowance this month" },
-      "km_this_month": { "name": "Kilometers this month" },
-      "total_allowance_yearly": { "name": "Total allowance" },
-      "connected": { "name": "Connected" }
+      "allowance_amount": {
+        "name": "Allowance this month"
+      },
+      "allowances_approved": {
+        "name": "Allowances approved"
+      },
+      "allowances_pending": {
+        "name": "Allowances pending"
+      },
+      "allowances_refused": {
+        "name": "Allowances refused"
+      },
+      "connected": {
+        "name": "Connected"
+      },
+      "km_this_month": {
+        "name": "Kilometers this month"
+      },
+      "total_allowance_yearly": {
+        "name": "Total allowance"
+      },
+      "trips_count": {
+        "name": "Trips this month"
+      },
+      "trips_recent": {
+        "name": "Recent trips"
+      }
     }
   },
   "options": {

@@ -29,15 +29,27 @@ class MbrellaSensorDescription(SensorEntityDescription):
 SENSOR_DESCRIPTIONS: list[MbrellaSensorDescription] = [
     MbrellaSensorDescription(key="trips", icon="mdi:bike"),
     MbrellaSensorDescription(key="trips_recent", icon="mdi:bike-fast"),
-    MbrellaSensorDescription(key="allowance", icon="mdi:cash", native_unit_of_measurement="EUR"),
-    MbrellaSensorDescription(key="allowance_yearly", icon="mdi:cash-multiple", native_unit_of_measurement="EUR"),
+    MbrellaSensorDescription(
+        key="allowance", icon="mdi:cash", native_unit_of_measurement="EUR"
+    ),
+    MbrellaSensorDescription(
+        key="allowance_yearly",
+        icon="mdi:cash-multiple",
+        native_unit_of_measurement="EUR",
+    ),
     MbrellaSensorDescription(key="allowance_status", icon="mdi:cash-check"),
-    MbrellaSensorDescription(key="kilometers", icon="mdi:map-marker-distance", native_unit_of_measurement="km"),
+    MbrellaSensorDescription(
+        key="kilometers",
+        icon="mdi:map-marker-distance",
+        native_unit_of_measurement="km",
+    ),
     MbrellaSensorDescription(key="status", icon="mdi:check-circle"),
 ]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
+async def async_setup_entry(
+    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+) -> None:
     """Set up Mbrella sensors from a config entry."""
     coordinator: MbrellaDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[MbrellaSensor] = []
@@ -53,7 +65,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                     icon=description.icon,
                     native_unit_of_measurement=description.native_unit_of_measurement,
                 )
-                entities.append(MbrellaSensor(coordinator=coordinator, description=sensor_description, item=item))
+                entities.append(
+                    MbrellaSensor(
+                        coordinator=coordinator,
+                        description=sensor_description,
+                        item=item,
+                    )
+                )
         async_add_entities(entities)
 
 
@@ -63,7 +81,9 @@ class MbrellaSensor(MbrellaEntity, SensorEntity):
     entity_description: MbrellaSensorDescription
     _attr_should_poll = False
 
-    def __init__(self, coordinator, description: EntityDescription, item: MbrellaItem) -> None:
+    def __init__(
+        self, coordinator, description: EntityDescription, item: MbrellaItem
+    ) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator, description, item)
 

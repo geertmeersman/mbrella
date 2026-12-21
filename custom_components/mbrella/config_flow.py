@@ -1,8 +1,8 @@
 """Config flow to configure the Mbrella integration."""
 
 from abc import ABC, abstractmethod
-import hashlib
 import base64
+import hashlib
 import logging
 import os
 import re
@@ -10,11 +10,15 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import FlowHandler, FlowResult, AbortFlow
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.data_entry_flow import AbortFlow, FlowHandler, FlowResult
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 from homeassistant.helpers.typing import Undefined
-import voluptuous as vol
 import requests
+import voluptuous as vol
 
 from .client import MbrellaClient
 from .const import (
@@ -35,12 +39,18 @@ OAUTH2_AUTHORIZE_URL = "https://login.mbrella.io/authorize"
 CONF_AUTH0_COOKIE = "auth0_cookie"
 CONF_DID_COOKIE = "did_cookie"
 
-DEFAULT_ENTRY_DATA = MbrellaConfigEntryData(refresh_token=None, token=None, auth0_cookie=None, did_cookie=None)
+DEFAULT_ENTRY_DATA = MbrellaConfigEntryData(
+    refresh_token=None, token=None, auth0_cookie=None, did_cookie=None
+)
 
 
 def _generate_pkce() -> tuple[str, str]:
     cv = base64.urlsafe_b64encode(os.urandom(96)).rstrip(b"=").decode()
-    cc = base64.urlsafe_b64encode(hashlib.sha256(cv.encode()).digest()).rstrip(b"=").decode()
+    cc = (
+        base64.urlsafe_b64encode(hashlib.sha256(cv.encode()).digest())
+        .rstrip(b"=")
+        .decode()
+    )
     return cv, cc
 
 
@@ -56,29 +66,49 @@ def _get_token_via_cookies(auth0_cookie: str, did_cookie: str) -> dict:
     }
 
     s = requests.Session()
-    s.headers.update({"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"})
+    s.headers.update(
+        {
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+        }
+    )
 
-    r = s.get(OAUTH2_AUTHORIZE_URL, params={
-        "response_type": "code",
-        "client_id": AUTH0_CLIENT_ID,
-        "redirect_uri": AUTH0_REDIRECT_URI,
-        "audience": AUTH0_AUDIENCE,
-        "scope": "openid profile email offline_access",
-        "organization": AUTH0_ORG,
-        "code_challenge": cc,
-        "code_challenge_method": "S256",
-        "state": "mbrella_ha",
-        "prompt": "none",
-    }, cookies=cookies, timeout=20, allow_redirects=False)
+    r = s.get(
+        OAUTH2_AUTHORIZE_URL,
+        params={
+            "response_type": "code",
+            "client_id": AUTH0_CLIENT_ID,
+            "redirect_uri": AUTH0_REDIRECT_URI,
+            "audience": AUTH0_AUDIENCE,
+            "scope": "openid profile email offline_access",
+            "organization": AUTH0_ORG,
+            "code_challenge": cc,
+            "code_challenge_method": "S256",
+            "state": "mbrella_ha",
+            "prompt": "none",
+        },
+        cookies=cookies,
+        timeout=20,
+        allow_redirects=False,
+    )
 
     location = r.headers.get("location", "")
-    _LOGGER.debug("[mbrella|_get_token_via_cookies] status=%s location=%s", r.status_code, location[:100])
+    _LOGGER.debug(
+        "[mbrella|_get_token_via_cookies] status=%s location=%s",
+        r.status_code,
+        location[:100],
+    )
 
     if "error=" in location:
         error = re.search(r"error=([^&]+)", location)
         error_desc = re.search(r"error_description=([^&]+)", location)
-        _LOGGER.debug("[mbrella|_get_token_via_cookies] auth error=%s desc=%s", error.group(1) if error else None, error_desc.group(1) if error_desc else None)
-        raise BadCredentialsException(f"Silent auth failed: {error.group(1) if error else 'unknown'}")
+        _LOGGER.debug(
+            "[mbrella|_get_token_via_cookies] auth error=%s desc=%s",
+            error.group(1) if error else None,
+            error_desc.group(1) if error_desc else None,
+        )
+        raise BadCredentialsException(
+            f"Silent auth failed: {error.group(1) if error else 'unknown'}"
+        )
 
     code_match = re.search(r"code=([^&]+)", location)
     if not code_match:
@@ -88,36 +118,48 @@ def _get_token_via_cookies(auth0_cookie: str, did_cookie: str) -> dict:
     new_auth0 = r.cookies.get("auth0") or r.cookies.get("auth0_compat")
     new_did = r.cookies.get("did") or r.cookies.get("did_compat")
 
-    r2 = requests.post(TOKEN_URL,
-        headers={"Content-Type": "application/x-www-form-urlencoded", "Origin": "https://app.mbrella.io"},
+    r2 = requests.post(
+        TOKEN_URL,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Origin": "https://app.mbrella.io",
+        },
         data={
             "grant_type": "authorization_code",
             "client_id": AUTH0_CLIENT_ID,
             "code": code_match.group(1),
             "redirect_uri": AUTH0_REDIRECT_URI,
             "code_verifier": cv,
-        }, timeout=20)
+        },
+        timeout=20,
+    )
 
     if r2.status_code != 200:
-        raise MbrellaServiceException(f"Token exchange failed: {r2.status_code} {r2.text[:200]}")
+        raise MbrellaServiceException(
+            f"Token exchange failed: {r2.status_code} {r2.text[:200]}"
+        )
 
     result = r2.json()
     if new_auth0:
         result["auth0_cookie"] = new_auth0
-        _LOGGER.debug("[mbrella|_get_token_via_cookies] captured refreshed auth0 cookie")
+        _LOGGER.debug(
+            "[mbrella|_get_token_via_cookies] captured refreshed auth0 cookie"
+        )
     if new_did:
         result["did_cookie"] = new_did
     return result
 
 
-_FORM_SCHEMA = vol.Schema({
-    vol.Required(CONF_AUTH0_COOKIE): TextSelector(
-        TextSelectorConfig(type=TextSelectorType.PASSWORD)
-    ),
-    vol.Required(CONF_DID_COOKIE): TextSelector(
-        TextSelectorConfig(type=TextSelectorType.PASSWORD)
-    ),
-})
+_FORM_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_AUTH0_COOKIE): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        ),
+        vol.Required(CONF_DID_COOKIE): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        ),
+    }
+)
 
 
 class MbrellaCommonFlow(ABC, FlowHandler):
@@ -137,7 +179,9 @@ class MbrellaCommonFlow(ABC, FlowHandler):
         """Return merged entry data."""
         return DEFAULT_ENTRY_DATA | self.initial_data | self.new_entry_data
 
-    async def _async_validate_and_store(self, auth0_cookie: str, did_cookie: str) -> dict:
+    async def _async_validate_and_store(
+        self, auth0_cookie: str, did_cookie: str
+    ) -> dict:
         """Validate cookies, get token and user info."""
         token_data = await self.hass.async_add_executor_job(
             _get_token_via_cookies, auth0_cookie, did_cookie
@@ -160,7 +204,9 @@ class MbrellaCommonFlow(ABC, FlowHandler):
         )
         return user_info
 
-    async def async_step_connection_init(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_connection_init(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
         """Ask for Auth0 session cookies (used by OptionsFlow)."""
         errors: dict = {}
 
@@ -205,14 +251,18 @@ class MbrellaOptionsFlow(MbrellaCommonFlow, OptionsFlow):
         new_data = DEFAULT_ENTRY_DATA | self.initial_data | self.new_entry_data
         if self.config_entry:
             self.hass.config_entries.async_update_entry(
-                self.config_entry, data=new_data, title=self.new_title or Undefined,
+                self.config_entry,
+                data=new_data,
+                title=self.new_title or Undefined,
             )
             self.hass.async_create_task(
                 self.hass.config_entries.async_reload(self._config_entry_id)
             )
         return self.async_create_entry(title="", data={})
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
         """Handle options flow init."""
         return await self.async_step_connection_init(user_input)
 
@@ -244,7 +294,9 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
         """Handle user step."""
         return await self.async_step_connection_init(user_input)
 
-    async def async_step_connection_init(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_connection_init(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
         """Handle connection — includes unique_id check."""
         errors: dict = {}
 
@@ -279,7 +331,9 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
         """Handle re-auth."""
         return await self.async_step_reauth_confirm()
 
-    async def async_step_reauth_confirm(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_reauth_confirm(
+        self, user_input: dict | None = None
+    ) -> FlowResult:
         """Handle re-auth confirmation."""
         errors: dict = {}
         if user_input is not None:
@@ -292,7 +346,9 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
                     self._get_reauth_entry(),
                     data={**self._get_reauth_entry().data, **self.new_entry_data},
                 )
-                await self.hass.config_entries.async_reload(self._get_reauth_entry().entry_id)
+                await self.hass.config_entries.async_reload(
+                    self._get_reauth_entry().entry_id
+                )
                 return self.async_abort(reason="reauth_successful")
             except BadCredentialsException:
                 errors["base"] = "invalid_auth"
@@ -309,4 +365,3 @@ class MbrellaConfigFlow(MbrellaCommonFlow, ConfigFlow, domain=DOMAIN):
                 "authorize_url": "https://login.mbrella.io/authorize",
             },
         )
-

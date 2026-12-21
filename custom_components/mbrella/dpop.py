@@ -47,7 +47,11 @@ def generate_dpop_proof(
     key = serialization.load_pem_private_key(private_pem.encode(), password=None)
     jwk = json.loads(public_jwk_json)
 
-    header = _b64url(json.dumps({"typ": "dpop+jwt", "alg": "ES256", "jwk": jwk}, separators=(",", ":")).encode())
+    header = _b64url(
+        json.dumps(
+            {"typ": "dpop+jwt", "alg": "ES256", "jwk": jwk}, separators=(",", ":")
+        ).encode()
+    )
 
     payload: dict = {
         "jti": str(uuid.uuid4()),

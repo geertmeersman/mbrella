@@ -19,7 +19,7 @@
           "auth0_cookie": "Waarde van de 'auth0' cookie van login.mbrella.io",
           "did_cookie": "Waarde van de 'did' cookie van login.mbrella.io"
         },
-        "description": "**Stap 1:** Meld u aan bij Mbrella via [app.mbrella.io]({app_url})\n\n**Stap 2:** Open [login.mbrella.io/authorize]({authorize_url}) in dezelfde browser (er verschijnt een foutpagina — dat is normaal)\n\n**Stap 3:** Open DevTools (F12) \u2192 **Applicatie** \u2192 **Cookies** \u2192 `login.mbrella.io` en kopieer de waarden van de `auth0` en `did` cookies hieronder.",
+        "description": "**Stap 1:** Meld u aan bij Mbrella via [app.mbrella.io]({app_url})\n\n**Stap 2:** Open [login.mbrella.io/authorize]({authorize_url}) in dezelfde browser (er verschijnt een foutpagina \u2014 dat is normaal)\n\n**Stap 3:** Open DevTools (F12) \u2192 **Applicatie** \u2192 **Cookies** \u2192 `login.mbrella.io` en kopieer de waarden van de `auth0` en `did` cookies hieronder.",
         "title": "Mbrella"
       },
       "reauth_confirm": {
@@ -34,15 +34,33 @@
   },
   "entity": {
     "sensor": {
-      "allowances_pending": { "name": "Vergoedingen in behandeling" },
-      "allowances_approved": { "name": "Goedgekeurde vergoedingen" },
-      "allowances_refused": { "name": "Geweigerde vergoedingen" },
-      "trips_count": { "name": "Ritten deze maand" },
-      "trips_recent": { "name": "Recente ritten" },
-      "allowance_amount": { "name": "Vergoeding deze maand" },
-      "km_this_month": { "name": "Kilometers deze maand" },
-      "total_allowance_yearly": { "name": "Totale vergoeding" },
-      "connected": { "name": "Verbonden" }
+      "allowance_amount": {
+        "name": "Vergoeding deze maand"
+      },
+      "allowances_approved": {
+        "name": "Goedgekeurde vergoedingen"
+      },
+      "allowances_pending": {
+        "name": "Vergoedingen in behandeling"
+      },
+      "allowances_refused": {
+        "name": "Geweigerde vergoedingen"
+      },
+      "connected": {
+        "name": "Verbonden"
+      },
+      "km_this_month": {
+        "name": "Kilometers deze maand"
+      },
+      "total_allowance_yearly": {
+        "name": "Totale vergoeding"
+      },
+      "trips_count": {
+        "name": "Ritten deze maand"
+      },
+      "trips_recent": {
+        "name": "Recente ritten"
+      }
     }
   },
   "options": {

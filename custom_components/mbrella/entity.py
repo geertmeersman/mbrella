@@ -23,7 +23,9 @@ class MbrellaEntity(CoordinatorEntity[MbrellaDataUpdateCoordinator]):
     _attr_attribution = ATTRIBUTION
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator, description: EntityDescription, item: MbrellaItem) -> None:
+    def __init__(
+        self, coordinator, description: EntityDescription, item: MbrellaItem
+    ) -> None:
         """Initialize the entity."""
         super().__init__(coordinator)
         self.entity_description = description
