@@ -17,7 +17,7 @@ from requests.exceptions import ConnectionError
 
 from .client import MbrellaClient
 from .const import CONF_REFRESH_TOKEN, COORDINATOR_UPDATE_INTERVAL, DOMAIN, PLATFORMS
-from .exceptions import BadCredentialsException, MbrellaException, MbrellaServiceException
+from .exceptions import BadCredentialsException, MbrellaAuthExpiredException, MbrellaException, MbrellaServiceException
 from .models import MbrellaItem
 
 _LOGGER = logging.getLogger(__name__)
@@ -164,8 +164,10 @@ class MbrellaDataUpdateCoordinator(DataUpdateCoordinator):
             await self._store.async_save({k: vars(v) for k, v in data.items()})
             _LOGGER.debug("[MbrellaDataUpdateCoordinator|_async_update_data] saved %d items", len(data))
             return data
-        except BadCredentialsException as exception:
+        except MbrellaAuthExpiredException as exception:
             raise ConfigEntryAuthFailed(exception) from exception
+        except BadCredentialsException as exception:
+            raise UpdateFailed(f"BadCredentialsException {exception}") from exception
         except ConnectionError as exception:
             raise UpdateFailed(f"ConnectionError {exception}") from exception
         except MbrellaServiceException as exception:
