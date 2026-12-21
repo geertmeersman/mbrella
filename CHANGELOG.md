@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.1.0](https://github.com/geertmeersman/mbrella/tree/v0.1.0) (2026-12-21)
+
+[Full Changelog](https://github.com/geertmeersman/mbrella/compare/v0.0.1...v0.1.0)
+
+**Merged pull requests:**
+
+- fix: only trigger reauth when refresh token and cookies are both expired [\#3](https://github.com/geertmeersman/mbrella/pull/3) ([geertmeersman](https://github.com/geertmeersman))
+- chore\(deps\): bump release-drafter/release-drafter from 7 to 8 [\#2](https://github.com/geertmeersman/mbrella/pull/2) ([dependabot[bot]](https://github.com/apps/dependabot))
+- feat: initial Mbrella integration [\#1](https://github.com/geertmeersman/mbrella/pull/1) ([geertmeersman](https://github.com/geertmeersman))
+
 ## [v0.0.1](https://github.com/geertmeersman/mbrella/tree/v0.0.1) (2026-12-19)
 
 [Full Changelog](https://github.com/geertmeersman/mbrella/compare/78402fadf2ef44d4f63cc7eca85e5467163a1d28...v0.0.1)
