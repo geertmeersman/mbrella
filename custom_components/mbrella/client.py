@@ -87,12 +87,11 @@ class MbrellaClient:
         )
 
     def _do_token_post(self) -> object:
-        """POST to token endpoint with DPoP, retrying once on connection error."""
-        import time as _time
-
+        """POST to token endpoint with DPoP, retrying on connection error."""
         from requests.exceptions import ConnectionError as RequestsConnectionError
 
-        for attempt in range(2):
+        delays = [5, 30, 60]
+        for attempt, delay in enumerate(delays):
             try:
                 dpop = self._dpop_proof("POST", TOKEN_URL)
                 return self.session.post(
@@ -109,11 +108,13 @@ class MbrellaClient:
                     timeout=REQUEST_TIMEOUT,
                 )
             except RequestsConnectionError:
-                if attempt == 0:
+                if attempt < len(delays) - 1:
                     _LOGGER.debug(
-                        "[MbrellaClient|_refresh_access_token] connection error, retrying in 5s"
+                        "[MbrellaClient|_refresh_access_token] connection error (attempt %d), retrying in %ds",
+                        attempt + 1,
+                        delay,
                     )
-                    _time.sleep(5)
+                    time.sleep(delay)
                 else:
                     raise
 
