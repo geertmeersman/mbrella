@@ -86,23 +86,41 @@ class MbrellaClient:
             self._dpop_nonce,
         )
 
+    def _do_token_post(self) -> object:
+        """POST to token endpoint with DPoP, retrying once on connection error."""
+        import time as _time
+
+        from requests.exceptions import ConnectionError as RequestsConnectionError
+
+        for attempt in range(2):
+            try:
+                dpop = self._dpop_proof("POST", TOKEN_URL)
+                return self.session.post(
+                    TOKEN_URL,
+                    headers={
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "DPoP": dpop,
+                    },
+                    data={
+                        "grant_type": "refresh_token",
+                        "client_id": AUTH0_CLIENT_ID,
+                        "refresh_token": self.refresh_token,
+                    },
+                    timeout=REQUEST_TIMEOUT,
+                )
+            except RequestsConnectionError:
+                if attempt == 0:
+                    _LOGGER.debug(
+                        "[MbrellaClient|_refresh_access_token] connection error, retrying in 5s"
+                    )
+                    _time.sleep(5)
+                else:
+                    raise
+
     def _refresh_access_token(self) -> None:
         """Exchange refresh token for a new access token, falling back to cookies."""
         _LOGGER.debug("[MbrellaClient|_refresh_access_token] refreshing token")
-        dpop = self._dpop_proof("POST", TOKEN_URL)
-        r = self.session.post(
-            TOKEN_URL,
-            headers={
-                "Content-Type": "application/x-www-form-urlencoded",
-                "DPoP": dpop,
-            },
-            data={
-                "grant_type": "refresh_token",
-                "client_id": AUTH0_CLIENT_ID,
-                "refresh_token": self.refresh_token,
-            },
-            timeout=REQUEST_TIMEOUT,
-        )
+        r = self._do_token_post()
         _LOGGER.debug("[MbrellaClient|_refresh_access_token] status=%s", r.status_code)
 
         # Auth0 may require a DPoP nonce — retry once with the nonce
@@ -111,20 +129,7 @@ class MbrellaClient:
             _LOGGER.debug(
                 "[MbrellaClient|_refresh_access_token] retrying with DPoP nonce"
             )
-            dpop = self._dpop_proof("POST", TOKEN_URL)
-            r = self.session.post(
-                TOKEN_URL,
-                headers={
-                    "Content-Type": "application/x-www-form-urlencoded",
-                    "DPoP": dpop,
-                },
-                data={
-                    "grant_type": "refresh_token",
-                    "client_id": AUTH0_CLIENT_ID,
-                    "refresh_token": self.refresh_token,
-                },
-                timeout=REQUEST_TIMEOUT,
-            )
+            r = self._do_token_post()
             _LOGGER.debug(
                 "[MbrellaClient|_refresh_access_token] retry status=%s", r.status_code
             )
