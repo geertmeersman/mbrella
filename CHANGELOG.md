@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.2.0](https://github.com/geertmeersman/mbrella/tree/v0.2.0) (2026-12-25)
+
+[Full Changelog](https://github.com/geertmeersman/mbrella/compare/v0.1.1...v0.2.0)
+
+**Merged pull requests:**
+
+- feat: use auth service to authenticate [\#6](https://github.com/geertmeersman/mbrella/pull/6) ([geertmeersman](https://github.com/geertmeersman))
+
 ## [v0.1.1](https://github.com/geertmeersman/mbrella/tree/v0.1.1) (2026-12-21)
 
 [Full Changelog](https://github.com/geertmeersman/mbrella/compare/v0.1.0...v0.1.1)
