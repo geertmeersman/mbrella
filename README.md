@@ -87,37 +87,53 @@ A Home Assistant integration to monitor your **Mbrella** mobility budget.
 
 ## Authentication
 
-Mbrella uses [Auth0](https://auth0.com) with a browser-based login flow (no username/password API). This integration works by reusing your existing browser session.
+Mbrella uses [Auth0](https://auth0.com) with a browser-based login flow (no username/password API). You can authenticate in two ways during initial setup, re-authentication, or via **Configure (Options)**:
+
+1. **`auth-service` (recommended)** — uses a self-hosted [auth-service](https://github.com/geertmeersman/auth-service) container to perform the browser login and re-authenticate automatically when tokens expire.
+2. **Manual Auth0 cookies** — reuse existing `auth0` and `did` session cookies copied from your browser.
 
 ### How it works
 
-```
-Browser login (app.mbrella.io)
-        │
-        ▼
-  Auth0 session cookies
-  (auth0 + did cookies)
-        │
-        ▼
-  Silent OAuth2 authorize
-  (code flow with PKCE)
-        │
-        ▼
-  access_token + refresh_token
-        │
-        ▼
-  DPoP token rotation (every 20 min)
-  ──────────────────────────────────
-  refresh_token → new access_token
-                + new refresh_token
+```mermaid
+flowchart TD
+    subgraph A["Option A: auth-service (recommended)"]
+        HA1["Home Assistant"] -->|"POST /mbrella/login"| AS["auth-service (Playwright + Chromium)"]
+        AS -->|"access_token, refresh_token, cookies"| HA1
+    end
+
+    subgraph B["Option B: Manual cookies"]
+        BR["Browser login (app.mbrella.io)"] -->|"Copy auth0 + did cookies"| HA2["Home Assistant"]
+    end
+
+    HA1 --> TOK["access_token + refresh_token"]
+    HA2 --> PKCE["Silent OAuth2 authorize (PKCE)"]
+    PKCE --> TOK
+    TOK --> DPOP["DPoP token rotation (every 20 min)"]
+    DPOP -->|"New access_token + refresh_token"| TOK
 ```
 
 ### Initial setup
 
+#### Option 1: Via `auth-service` (recommended)
+
+1. Deploy and start [`geertmeersman/auth-service`](https://github.com/geertmeersman/auth-service) on your internal network (default container port `8080`, commonly mapped to `8099`).
+2. In Home Assistant, add **Mbrella** and choose the **`auth-service`** login option.
+3. Fill in the required fields:
+   - **Auth service URL** (`auth_service_url`): URL of your service, e.g. `http://127.0.0.1:8099` (default) or `http://<your-server-ip>:8099` / `http://auth-service:8080` on a shared Docker network.
+   - **API key** (`api_key`): the `API_KEY` configured on the `auth-service` container.
+   - **Email** (`email`): your Mbrella account email address.
+   - **Password** (`password`): your Mbrella account password.
+
+> **Note:** When using `auth-service`, your credentials are stored in the Home Assistant config entry so the integration can log in again automatically if both tokens and cookies expire. Keep `auth-service` on your internal network only.
+
+#### Option 2: Manual browser cookies
+
 1. Log in to [https://app.mbrella.io](https://app.mbrella.io) in your browser.
 2. Open [https://login.mbrella.io/authorize](https://login.mbrella.io/authorize) in the **same browser** (it will show an error page — that's normal).
 3. Open DevTools (F12) → **Application** → **Cookies** → `https://login.mbrella.io` and copy the `auth0` and `did` cookie values.
-4. Paste them in the integration setup form in Home Assistant.
+4. In Home Assistant, add **Mbrella**, choose the cookie login option, and enter:
+   - **Auth0 cookie** (`auth0_cookie`)
+   - **DID cookie** (`did_cookie`)
 
 ### Token lifecycle
 
@@ -125,9 +141,11 @@ Browser login (app.mbrella.io)
 |------|----------|-------------|
 | Access token | 60 min | Automatically via DPoP refresh |
 | Refresh token | 60 min (rotates) | Automatically every 20 min |
-| Auth0 session (cookies) | Browser session | Manually via re-auth flow |
+| Auth0 session (cookies) | Browser session | Automatically via `auth-service` (if configured), or manually via re-auth |
 
-As long as Home Assistant is running, tokens are rotated automatically every 20 minutes and you never need to re-enter cookies. If Home Assistant is **offline for more than 1 hour**, both the access token and refresh token will have expired. In that case, Home Assistant will show a **re-authentication notification** asking for fresh cookies.
+As long as Home Assistant is running, tokens are rotated automatically every 20 minutes. If Home Assistant is **offline for more than 1 hour** and both tokens have expired:
+- With **`auth-service`**, the integration can re-login automatically (or you can trigger re-auth in the UI and choose **auth-service**).
+- With **manual cookies**, Home Assistant will show a **re-authentication notification** asking for fresh cookies (you can also switch to `auth-service` during re-auth or in **Configure**).
 
 ### DPoP (Demonstrating Proof of Possession)
 
