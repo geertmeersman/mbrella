@@ -100,6 +100,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.debug("[mbrella|async_setup_entry] setting up entry %s", entry.entry_id)
     hass.data.setdefault(DOMAIN, {})
 
+    _LOGGER.debug(
+        "[mbrella|async_setup_entry] auto re-login via auth-service: %s",
+        bool(entry.data.get("auth_service")),
+    )
     client = MbrellaClient(
         refresh_token=entry.data[CONF_REFRESH_TOKEN],
         access_token=entry.data.get("token", {}).get("access_token"),
@@ -107,6 +111,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         did_cookie=entry.data.get("did_cookie"),
         dpop_private_key=entry.data.get("dpop_private_key"),
         dpop_public_jwk=entry.data.get("dpop_public_jwk"),
+        auth_service=entry.data.get("auth_service"),
     )
 
     dev_reg = dr.async_get(hass)
@@ -220,14 +225,25 @@ class MbrellaDataUpdateCoordinator(DataUpdateCoordinator):
             )
             return data
         except MbrellaAuthExpiredException as exception:
+            _LOGGER.warning(
+                "[mbrella|coordinator] all re-auth methods failed, starting reauth: %s",
+                exception,
+            )
             raise ConfigEntryAuthFailed(exception) from exception
         except BadCredentialsException as exception:
+            _LOGGER.warning("[mbrella|coordinator] bad credentials: %s", exception)
             raise UpdateFailed(f"BadCredentialsException {exception}") from exception
         except ConnectionError as exception:
+            _LOGGER.warning(
+                "[mbrella|coordinator] connection error, retrying later: %s", exception
+            )
             raise UpdateFailed(f"ConnectionError {exception}") from exception
         except MbrellaServiceException as exception:
+            _LOGGER.warning("[mbrella|coordinator] service error: %s", exception)
             raise UpdateFailed(f"MbrellaServiceException {exception}") from exception
         except MbrellaException as exception:
+            _LOGGER.warning("[mbrella|coordinator] Mbrella error: %s", exception)
             raise UpdateFailed(f"MbrellaException {exception}") from exception
         except Exception as exception:
+            _LOGGER.exception("[mbrella|coordinator] unexpected error")
             raise UpdateFailed(f"Exception {exception}") from exception

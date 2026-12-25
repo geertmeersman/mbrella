@@ -6,10 +6,21 @@
     },
     "error": {
       "invalid_auth": "Cookies invalides ou expir\u00e9s. Veuillez vous reconnecter et copier de nouveaux cookies.",
+      "invalid_auth_service": "Adresse e-mail, mot de passe ou cl\u00e9 API invalide.",
       "service_error": "Erreur du service Mbrella.",
       "unknown": "Erreur inconnue."
     },
     "step": {
+      "auth_service": {
+        "data": {
+          "api_key": "Cl\u00e9 API",
+          "auth_service_url": "URL de l'auth-service",
+          "email": "E-mail",
+          "password": "Mot de passe"
+        },
+        "description": "Saisissez l'URL de votre conteneur auth-service, sa cl\u00e9 API, ainsi que votre e-mail et mot de passe Mbrella. Les identifiants sont enregistr\u00e9s afin que l'int\u00e9gration puisse se reconnecter automatiquement lorsque la session expire.",
+        "title": "Mbrella via auth-service"
+      },
       "connection_init": {
         "data": {
           "auth0_cookie": "cookie auth0",
@@ -22,6 +33,16 @@
         "description": "**\u00c9tape 1 :** Connectez-vous \u00e0 Mbrella via [app.mbrella.io]({app_url})\n\n**\u00c9tape 2 :** Ouvrez [login.mbrella.io/authorize]({authorize_url}) dans le m\u00eame navigateur (une page d'erreur s'affichera \u2014 c'est normal)\n\n**\u00c9tape 3 :** Ouvrez les DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `login.mbrella.io` et copiez les valeurs des cookies `auth0` et `did` ci-dessous.",
         "title": "Mbrella"
       },
+      "reauth_auth_service": {
+        "data": {
+          "api_key": "Cl\u00e9 API",
+          "auth_service_url": "URL de l'auth-service",
+          "email": "E-mail",
+          "password": "Mot de passe"
+        },
+        "description": "Saisissez l'URL de l'auth-service, sa cl\u00e9 API, ainsi que votre e-mail et mot de passe Mbrella.",
+        "title": "R\u00e9-authentification Mbrella via auth-service"
+      },
       "reauth_confirm": {
         "data": {
           "auth0_cookie": "cookie auth0",
@@ -29,6 +50,22 @@
         },
         "description": "Votre session a expir\u00e9. Reconnectez-vous via [app.mbrella.io]({app_url}), ouvrez ensuite [login.mbrella.io/authorize]({authorize_url}) et collez les nouveaux cookies ci-dessous.",
         "title": "R\u00e9-authentification Mbrella"
+      },
+      "reauth_menu": {
+        "description": "Choisissez comment vous reconnecter.",
+        "menu_options": {
+          "reauth_auth_service": "Conteneur auth-service",
+          "reauth_confirm": "Cookies"
+        },
+        "title": "R\u00e9-authentification Mbrella"
+      },
+      "user": {
+        "description": "Choisissez comment l'int\u00e9gration doit se connecter \u00e0 Mbrella.",
+        "menu_options": {
+          "auth_service": "Conteneur auth-service",
+          "connection_init": "Cookies"
+        },
+        "title": "Mbrella"
       }
     }
   },
@@ -66,16 +103,34 @@
   "options": {
     "error": {
       "invalid_auth": "Cookies invalides ou expir\u00e9s.",
+      "invalid_auth_service": "Adresse e-mail, mot de passe ou cl\u00e9 API invalide.",
       "service_error": "Erreur du service Mbrella.",
       "unknown": "Erreur inconnue."
     },
     "step": {
+      "auth_service": {
+        "data": {
+          "api_key": "Cl\u00e9 API",
+          "auth_service_url": "URL de l'auth-service",
+          "email": "E-mail",
+          "password": "Mot de passe"
+        },
+        "description": "Saisissez l'URL de l'auth-service, sa cl\u00e9 API, ainsi que votre e-mail et mot de passe Mbrella.",
+        "title": "Mbrella via auth-service"
+      },
       "connection_init": {
         "data": {
           "auth0_cookie": "cookie auth0",
           "did_cookie": "cookie did"
         },
         "description": "Connectez-vous via [app.mbrella.io]({app_url}), ouvrez ensuite [login.mbrella.io/authorize]({authorize_url}) et collez les nouveaux cookies ci-dessous.",
+        "title": "Mbrella"
+      },
+      "init": {
+        "menu_options": {
+          "auth_service": "Conteneur auth-service",
+          "connection_init": "Cookies"
+        },
         "title": "Mbrella"
       }
     }

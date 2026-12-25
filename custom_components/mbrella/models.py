@@ -6,6 +6,15 @@ from dataclasses import dataclass, field
 from typing import TypedDict
 
 
+class MbrellaAuthServiceCredentials(TypedDict):
+    """Credentials for the auth-service container, used to log in again automatically."""
+
+    url: str
+    api_key: str
+    email: str
+    password: str
+
+
 class MbrellaConfigEntryData(TypedDict):
     """Config entry for the Mbrella integration."""
 
@@ -13,6 +22,7 @@ class MbrellaConfigEntryData(TypedDict):
     token: dict | None
     auth0_cookie: str | None
     did_cookie: str | None
+    auth_service: MbrellaAuthServiceCredentials | None
 
 
 @dataclass
