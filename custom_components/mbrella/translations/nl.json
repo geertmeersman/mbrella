@@ -6,10 +6,21 @@
     },
     "error": {
       "invalid_auth": "Ongeldige of verlopen cookies. Meld u opnieuw aan en kopieer nieuwe cookies.",
+      "invalid_auth_service": "Ongeldig e-mailadres, wachtwoord of API-sleutel.",
       "service_error": "Mbrella servicefout.",
       "unknown": "Onbekende fout."
     },
     "step": {
+      "auth_service": {
+        "data": {
+          "api_key": "API-sleutel",
+          "auth_service_url": "Auth-service URL",
+          "email": "E-mail",
+          "password": "Wachtwoord"
+        },
+        "description": "Voer de URL van uw auth-service container, de API-sleutel en uw Mbrella e-mailadres en wachtwoord in. De gegevens worden opgeslagen zodat de integratie automatisch opnieuw kan inloggen wanneer de sessie verloopt.",
+        "title": "Mbrella via auth-service"
+      },
       "connection_init": {
         "data": {
           "auth0_cookie": "auth0 cookie",
@@ -22,6 +33,16 @@
         "description": "**Stap 1:** Meld u aan bij Mbrella via [app.mbrella.io]({app_url})\n\n**Stap 2:** Open [login.mbrella.io/authorize]({authorize_url}) in dezelfde browser (er verschijnt een foutpagina \u2014 dat is normaal)\n\n**Stap 3:** Open DevTools (F12) \u2192 **Applicatie** \u2192 **Cookies** \u2192 `login.mbrella.io` en kopieer de waarden van de `auth0` en `did` cookies hieronder.",
         "title": "Mbrella"
       },
+      "reauth_auth_service": {
+        "data": {
+          "api_key": "API-sleutel",
+          "auth_service_url": "Auth-service URL",
+          "email": "E-mail",
+          "password": "Wachtwoord"
+        },
+        "description": "Voer de auth-service URL, de API-sleutel en uw Mbrella e-mailadres en wachtwoord in.",
+        "title": "Mbrella herauthenticatie via auth-service"
+      },
       "reauth_confirm": {
         "data": {
           "auth0_cookie": "auth0 cookie",
@@ -29,6 +50,22 @@
         },
         "description": "Uw sessie is verlopen. Meld u opnieuw aan via [app.mbrella.io]({app_url}), open daarna [login.mbrella.io/authorize]({authorize_url}) en plak de nieuwe cookies hieronder.",
         "title": "Mbrella herauthenticatie"
+      },
+      "reauth_menu": {
+        "description": "Kies hoe u opnieuw wilt inloggen.",
+        "menu_options": {
+          "reauth_auth_service": "Auth-service container",
+          "reauth_confirm": "Cookies"
+        },
+        "title": "Mbrella herauthenticatie"
+      },
+      "user": {
+        "description": "Kies hoe de integratie moet inloggen bij Mbrella.",
+        "menu_options": {
+          "auth_service": "Auth-service container",
+          "connection_init": "Cookies"
+        },
+        "title": "Mbrella"
       }
     }
   },
@@ -66,16 +103,34 @@
   "options": {
     "error": {
       "invalid_auth": "Ongeldige of verlopen cookies.",
+      "invalid_auth_service": "Ongeldig e-mailadres, wachtwoord of API-sleutel.",
       "service_error": "Mbrella servicefout.",
       "unknown": "Onbekende fout."
     },
     "step": {
+      "auth_service": {
+        "data": {
+          "api_key": "API-sleutel",
+          "auth_service_url": "Auth-service URL",
+          "email": "E-mail",
+          "password": "Wachtwoord"
+        },
+        "description": "Voer de auth-service URL, de API-sleutel en uw Mbrella e-mailadres en wachtwoord in.",
+        "title": "Mbrella via auth-service"
+      },
       "connection_init": {
         "data": {
           "auth0_cookie": "auth0 cookie",
           "did_cookie": "did cookie"
         },
         "description": "Meld u aan via [app.mbrella.io]({app_url}), open daarna [login.mbrella.io/authorize]({authorize_url}) en plak de nieuwe cookies hieronder.",
+        "title": "Mbrella"
+      },
+      "init": {
+        "menu_options": {
+          "auth_service": "Auth-service container",
+          "connection_init": "Cookies"
+        },
         "title": "Mbrella"
       }
     }

@@ -49,20 +49,23 @@ class MbrellaClient:
         did_cookie: str | None = None,
         dpop_private_key: str | None = None,
         dpop_public_jwk: str | None = None,
+        auth_service: dict | None = None,
     ) -> None:
         """Initialize MbrellaClient."""
         self.refresh_token = refresh_token
         self._access_token: str | None = access_token
         self._auth0_cookie = auth0_cookie
         self._did_cookie = did_cookie
+        self.auth_service = auth_service
         # DPoP keypair — generate once and reuse
         if dpop_private_key and dpop_public_jwk:
             self._dpop_private_key = dpop_private_key
             self._dpop_public_jwk = dpop_public_jwk
         else:
             self._dpop_private_key, self._dpop_public_jwk = generate_dpop_keypair()
-            _LOGGER.debug("[MbrellaClient] generated new DPoP keypair")
+            _LOGGER.debug("[mbrella|init] generated new DPoP keypair")
         self._dpop_nonce: str | None = None
+        self._new_token_data: dict | None = None
         self.session = Session()
         self.session.headers.update(
             {
@@ -73,6 +76,12 @@ class MbrellaClient:
         )
         if access_token:
             self.session.headers.update({"Authorization": f"Bearer {access_token}"})
+        _LOGGER.debug(
+            "[mbrella|init] has_access_token=%s has_cookies=%s has_auth_service=%s",
+            bool(access_token),
+            bool(auth0_cookie and did_cookie),
+            bool(auth_service),
+        )
 
     def _dpop_proof(
         self, method: str, url: str, access_token: str | None = None
@@ -86,91 +95,77 @@ class MbrellaClient:
             self._dpop_nonce,
         )
 
+    def _do_token_post(self) -> object:
+        """POST to token endpoint with DPoP, retrying indefinitely on connection error."""
+        from requests.exceptions import ConnectionError as RequestsConnectionError
+
+        attempt = 0
+        while True:
+            try:
+                dpop = self._dpop_proof("POST", TOKEN_URL)
+                return self.session.post(
+                    TOKEN_URL,
+                    headers={
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "DPoP": dpop,
+                    },
+                    data={
+                        "grant_type": "refresh_token",
+                        "client_id": AUTH0_CLIENT_ID,
+                        "refresh_token": self.refresh_token,
+                    },
+                    timeout=REQUEST_TIMEOUT,
+                )
+            except RequestsConnectionError:
+                attempt += 1
+                delay = min(60 * attempt, 300)
+                _LOGGER.debug(
+                    "[MbrellaClient|_refresh_access_token] connection error (attempt %d), retrying in %ds",
+                    attempt,
+                    delay,
+                )
+                time.sleep(delay)
+
     def _refresh_access_token(self) -> None:
-        """Exchange refresh token for a new access token, falling back to cookies."""
-        _LOGGER.debug("[MbrellaClient|_refresh_access_token] refreshing token")
-        dpop = self._dpop_proof("POST", TOKEN_URL)
-        r = self.session.post(
-            TOKEN_URL,
-            headers={
-                "Content-Type": "application/x-www-form-urlencoded",
-                "DPoP": dpop,
-            },
-            data={
-                "grant_type": "refresh_token",
-                "client_id": AUTH0_CLIENT_ID,
-                "refresh_token": self.refresh_token,
-            },
-            timeout=REQUEST_TIMEOUT,
+        """Refresh with the refresh token, then fall back to cookies, then to the auth-service."""
+        _LOGGER.debug(
+            "[mbrella|refresh] start, has_cookies=%s, has_auth_service=%s",
+            bool(self._auth0_cookie and self._did_cookie),
+            bool(self.auth_service),
         )
-        _LOGGER.debug("[MbrellaClient|_refresh_access_token] status=%s", r.status_code)
+        r = self._do_token_post()
+        _LOGGER.debug("[mbrella|refresh] token endpoint status=%s", r.status_code)
 
         # Auth0 may require a DPoP nonce — retry once with the nonce
         if r.status_code == 400 and "use_dpop_nonce" in r.text:
             self._dpop_nonce = r.headers.get("DPoP-Nonce")
-            _LOGGER.debug(
-                "[MbrellaClient|_refresh_access_token] retrying with DPoP nonce"
-            )
-            dpop = self._dpop_proof("POST", TOKEN_URL)
-            r = self.session.post(
-                TOKEN_URL,
-                headers={
-                    "Content-Type": "application/x-www-form-urlencoded",
-                    "DPoP": dpop,
-                },
-                data={
-                    "grant_type": "refresh_token",
-                    "client_id": AUTH0_CLIENT_ID,
-                    "refresh_token": self.refresh_token,
-                },
-                timeout=REQUEST_TIMEOUT,
-            )
-            _LOGGER.debug(
-                "[MbrellaClient|_refresh_access_token] retry status=%s", r.status_code
-            )
-
-        if r.status_code in (401, 403) and self._auth0_cookie and self._did_cookie:
-            _LOGGER.debug(
-                "[MbrellaClient|_refresh_access_token] refresh token expired, re-authenticating via cookies"
-            )
-            from .config_flow import _get_token_via_cookies
-
-            try:
-                token_data = _get_token_via_cookies(
-                    self._auth0_cookie, self._did_cookie
-                )
-            except BadCredentialsException as e:
-                _LOGGER.debug(
-                    "[MbrellaClient|_refresh_access_token] cookie fallback failed: %s",
-                    e,
-                )
-                raise MbrellaAuthExpiredException(
-                    "Refresh token and cookies both expired"
-                ) from e
-            self._access_token = token_data["access_token"]
-            self.refresh_token = token_data["refresh_token"]
-            self.session.headers.update(
-                {"Authorization": f"Bearer {self._access_token}"}
-            )
-            jwt = _decode_jwt(self._access_token)
-            _LOGGER.debug(
-                "[MbrellaClient|_refresh_access_token] re-auth OK sub=%s",
-                jwt.get("sub"),
-            )
-            self._new_token_data = {
-                **token_data,
-                "dpop_private_key": self._dpop_private_key,
-                "dpop_public_jwk": self._dpop_public_jwk,
-            }
-            return
+            _LOGGER.debug("[mbrella|refresh] Auth0 asked for DPoP nonce, retrying")
+            r = self._do_token_post()
+            _LOGGER.debug("[mbrella|refresh] retry status=%s", r.status_code)
 
         if r.status_code in (401, 403):
-            raise MbrellaAuthExpiredException("Refresh token invalid or expired")
+            _LOGGER.info(
+                "[mbrella|refresh] refresh token rejected (HTTP %s), starting fallbacks",
+                r.status_code,
+            )
+            if self._auth0_cookie and self._did_cookie and self._try_cookie_login():
+                return
+            if self.auth_service and self._try_auth_service_login():
+                return
+            _LOGGER.warning(
+                "[mbrella|refresh] all re-auth methods failed, Home Assistant reauth needed"
+            )
+            raise MbrellaAuthExpiredException(
+                "Refresh token invalid or expired and no fallback worked"
+            )
+
         if r.status_code != 200:
+            _LOGGER.warning("[mbrella|refresh] token endpoint HTTP %s", r.status_code)
             raise MbrellaServiceException(f"Token refresh HTTP {r.status_code}")
 
         data = r.json()
         if "access_token" not in data:
+            _LOGGER.warning("[mbrella|refresh] token response has no access_token")
             raise BadCredentialsException("No access_token in token response")
 
         self._access_token = data["access_token"]
@@ -182,13 +177,68 @@ class MbrellaClient:
         self.session.headers.update({"Authorization": f"Bearer {self._access_token}"})
         jwt = _decode_jwt(self._access_token)
         _LOGGER.debug(
-            "[MbrellaClient|_refresh_access_token] token for sub=%s exp=%s",
+            "[mbrella|refresh] refresh token OK, sub=%s exp=%s rotated=%s",
             jwt.get("sub"),
             jwt.get("exp"),
+            "refresh_token" in data,
         )
         # Signal coordinator to persist the rotated refresh token + DPoP keypair
         self._new_token_data = {
             **data,
+            "dpop_private_key": self._dpop_private_key,
+            "dpop_public_jwk": self._dpop_public_jwk,
+        }
+
+    def _try_cookie_login(self) -> bool:
+        """Fallback 1: Auth0 session cookies. Returns True on success."""
+        from .config_flow import _get_token_via_cookies
+
+        _LOGGER.info("[mbrella|cookie_login] trying Auth0 session cookies")
+        try:
+            token_data = _get_token_via_cookies(self._auth0_cookie, self._did_cookie)
+            self._apply_fallback_tokens(token_data, "cookie_login")
+        except Exception as e:  # noqa: BLE001
+            _LOGGER.warning("[mbrella|cookie_login] failed: %s", e)
+            return False
+        return True
+
+    def _try_auth_service_login(self) -> bool:
+        """Fallback 2: log in again through the auth-service. Returns True on success."""
+        from .config_flow import _get_token_via_auth_service
+
+        creds = self.auth_service
+        _LOGGER.info(
+            "[mbrella|auth_service_login] logging in via auth-service at %s",
+            creds["url"],
+        )
+        try:
+            token_data = _get_token_via_auth_service(
+                creds["url"], creds["api_key"], creds["email"], creds["password"]
+            )
+            self._apply_fallback_tokens(token_data, "auth_service_login")
+        except Exception as e:  # noqa: BLE001
+            _LOGGER.warning("[mbrella|auth_service_login] failed: %s", e)
+            return False
+        return True
+
+    def _apply_fallback_tokens(self, token_data: dict, source: str) -> None:
+        """Use the tokens from a fallback login and mark them for persisting."""
+        self._access_token = token_data["access_token"]
+        self.refresh_token = token_data["refresh_token"]
+        self.session.headers.update({"Authorization": f"Bearer {self._access_token}"})
+        if token_data.get("auth0_cookie"):
+            self._auth0_cookie = token_data["auth0_cookie"]
+        if token_data.get("did_cookie"):
+            self._did_cookie = token_data["did_cookie"]
+        jwt = _decode_jwt(self._access_token)
+        _LOGGER.info(
+            "[mbrella|%s] re-auth OK, sub=%s exp=%s, new tokens will be persisted",
+            source,
+            jwt.get("sub"),
+            jwt.get("exp"),
+        )
+        self._new_token_data = {
+            **token_data,
             "dpop_private_key": self._dpop_private_key,
             "dpop_public_jwk": self._dpop_public_jwk,
         }

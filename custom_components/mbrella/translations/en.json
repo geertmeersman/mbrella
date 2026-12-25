@@ -6,10 +6,21 @@
     },
     "error": {
       "invalid_auth": "Invalid or expired cookies. Please log in again and copy fresh cookies.",
+      "invalid_auth_service": "Invalid email, password or API key.",
       "service_error": "Mbrella service error.",
       "unknown": "Unknown error."
     },
     "step": {
+      "auth_service": {
+        "data": {
+          "api_key": "API key",
+          "auth_service_url": "Auth-service URL",
+          "email": "Email",
+          "password": "Password"
+        },
+        "description": "Enter the URL of your auth-service container, its API key, and your Mbrella email and password. The credentials are stored so the integration can log in again automatically when the session expires.",
+        "title": "Mbrella via auth-service"
+      },
       "connection_init": {
         "data": {
           "auth0_cookie": "auth0 cookie",
@@ -22,6 +33,16 @@
         "description": "**Step 1:** Log in to Mbrella via [app.mbrella.io]({app_url})\n\n**Step 2:** Open [login.mbrella.io/authorize]({authorize_url}) in the same browser (it will show an error, that's normal)\n\n**Step 3:** Open DevTools (F12) \u2192 **Application** \u2192 **Cookies** \u2192 `login.mbrella.io` and copy the `auth0` and `did` cookie values below.",
         "title": "Mbrella"
       },
+      "reauth_auth_service": {
+        "data": {
+          "api_key": "API key",
+          "auth_service_url": "Auth-service URL",
+          "email": "Email",
+          "password": "Password"
+        },
+        "description": "Enter the auth-service URL, its API key, and your Mbrella email and password.",
+        "title": "Re-authenticate Mbrella via auth-service"
+      },
       "reauth_confirm": {
         "data": {
           "auth0_cookie": "auth0 cookie",
@@ -29,6 +50,22 @@
         },
         "description": "Your session has expired. Log in again at [app.mbrella.io]({app_url}), then open [login.mbrella.io/authorize]({authorize_url}) and paste fresh cookies below.",
         "title": "Re-authenticate Mbrella"
+      },
+      "reauth_menu": {
+        "description": "Choose how to log in again.",
+        "menu_options": {
+          "reauth_auth_service": "Auth-service container",
+          "reauth_confirm": "Cookies"
+        },
+        "title": "Re-authenticate Mbrella"
+      },
+      "user": {
+        "description": "Choose how the integration should log in to Mbrella.",
+        "menu_options": {
+          "auth_service": "Auth-service container",
+          "connection_init": "Cookies"
+        },
+        "title": "Mbrella"
       }
     }
   },
@@ -66,16 +103,34 @@
   "options": {
     "error": {
       "invalid_auth": "Invalid or expired cookies.",
+      "invalid_auth_service": "Invalid email, password or API key.",
       "service_error": "Mbrella service error.",
       "unknown": "Unknown error."
     },
     "step": {
+      "auth_service": {
+        "data": {
+          "api_key": "API key",
+          "auth_service_url": "Auth-service URL",
+          "email": "Email",
+          "password": "Password"
+        },
+        "description": "Enter the auth-service URL, its API key, and your Mbrella email and password.",
+        "title": "Mbrella via auth-service"
+      },
       "connection_init": {
         "data": {
           "auth0_cookie": "auth0 cookie",
           "did_cookie": "did cookie"
         },
         "description": "Log in at [app.mbrella.io]({app_url}), then open [login.mbrella.io/authorize]({authorize_url}) and paste fresh cookies below.",
+        "title": "Mbrella"
+      },
+      "init": {
+        "menu_options": {
+          "auth_service": "Auth-service container",
+          "connection_init": "Cookies"
+        },
         "title": "Mbrella"
       }
     }
